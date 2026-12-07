@@ -1,0 +1,104 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-02T06:54:23.329Z",
+   "kind": "message",
+   "said": "find nearest manyavar store for me for shoping",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Manyavar store near me for shopping",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "location"
+      ],
+      "question": null,
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask_device"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-12-02T06:54:31.587Z",
+   "kind": "device",
+   "said": "Position not available: the person blocked location access.",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Manyvisor store near me for shopping. Position not available: the person blocked location access.",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area",
+       "city"
+      ],
+      "question": "Which area and city should I look for manyavar stores?",
+      "problem": null,
+      "ask_about": null
+     }
+    }
+   ],
+   "reply": null,
+   "error": "the app stopped without a reply"
+  },
+  {
+   "n": 3,
+   "time": "2026-12-02T06:54:52.201Z",
+   "kind": "message",
+   "said": "use my location",
+   "steps": [
+    {
+     "type": "ask",
+     "question": "Please tell me the city or area where you want to find a Manyavar store."
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 4,
+   "time": "2026-12-02T06:55:11.886Z",
+   "kind": "answer",
+   "said": "use my location",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Manyvisor store near me for shopping. Position not available: the person blocked location access. Answer: use my location",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area",
+       "city"
+      ],
+      "question": "Please tell me the area and city where you'd like to search for Manyvisor stores.",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Please tell me the area and city where you'd like to search for Manyvisor stores."
+    }
+   ],
+   "reply": null,
+   "error": null
+  }
+ ],
+ "searches": {},
+ "environment": "development"
+}

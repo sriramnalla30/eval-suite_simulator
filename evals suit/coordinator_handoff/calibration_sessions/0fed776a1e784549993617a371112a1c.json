@@ -1,0 +1,77 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-11-20T10:05:48.164Z",
+   "kind": "message",
+   "said": "Nearest function hall near me, for marriage",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Nearest function hall near me, for marriage",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area",
+       "city"
+      ],
+      "question": "Please tell me the area and city where you want to find function halls.",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Please tell me the area and city where you want to find function halls."
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-11-20T10:06:07.852Z",
+   "kind": "answer",
+   "said": "Poranki, vijayawada",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Nearest function hall near me, for marriage in Poranki, Vijayawada",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "sf01556a3891a",
+      "query": "function halls in Poranki Vijayawada",
+      "area": "Poranki",
+      "city": "Vijayawada",
+      "count": 20,
+      "device": false
+     }
+    }
+   ],
+   "reply": "I found 20 function halls in Poranki, Vijayawada, and the best is SVN Conventions with a 4.9 rating from 828 reviews.",
+   "error": null
+  }
+ ],
+ "searches": {
+  "sf01556a3891a": {
+   "id": "sf01556a3891a",
+   "label": "S1",
+   "query": "function halls in Poranki Vijayawada",
+   "area": "Poranki",
+   "city": "Vijayawada",
+   "count": 20,
+   "device": false,
+   "turn": 2,
+   "step": 0
+  }
+ },
+ "environment": "production"
+}

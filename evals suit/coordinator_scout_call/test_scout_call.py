@@ -5,6 +5,7 @@
 import json
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -12,6 +13,7 @@ from unittest import mock
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import scout_call_eval as ev  # noqa: E402
+import scout_call_calibrate as calibration  # noqa: E402
 
 TOOLS = [{'role': 'tool', 'content': {'type': 'function', 'function': {'name': 'ask_user'}}}, {'role': 'tool', 'content': {'type': 'function', 'function': {'name': 'scout_agent'}}}]
 SYSTEM = {'role': 'system', 'content': 'You are the Coordinator'}
@@ -206,11 +208,14 @@ class Limits(unittest.TestCase):
 
 
 class Cases(unittest.TestCase):
-    """The labelled cases the judge is calibrated on (scout_call_cases.json) and the prompt they are kept apart from."""
+    """The labelled cases the judge is calibrated on (scout_call_cases.json) and the prompts they are kept apart from.
+    A case's "answer_agent" says which rules label it, so which prompt judges it: true = the coordinator had the answer agent,
+    false = a chat from before it."""
+    PROMPTS = {True: 'scout-call-judge', False: 'scout-call-judge-before-answer-agent'}
 
     def setUp(self):
         self.cases = json.loads((HERE / 'scout_call_cases.json').read_text(encoding='utf-8'))
-        self.prompt = (HERE / 'prompts' / 'scout-call-judge.md').read_text(encoding='utf-8')
+        self.prompts = {rules: (HERE / 'prompts' / f'{name}.md').read_text(encoding='utf-8') for rules, name in self.PROMPTS.items()}
 
     def test_cases_are_well_formed(self):
         ids = [c['id'] for c in self.cases]
@@ -219,25 +224,338 @@ class Cases(unittest.TestCase):
             self.assertIn(c['split'], ('train', 'dev', 'test'))
             self.assertIn(c['label'], ('yes', 'no'))
             self.assertIn(c['trigger'], ('person_message', 'person_answer'))
+            self.assertIsInstance(c['answer_agent'], bool, c['id'])
             self.assertTrue(c['memory'].strip().endswith(c['latest'].strip()[-30:]), c['id'])  # the memory ends with what the person said last
+            if not c['answer_agent']:
+                self.assertNotIn('answer_agent', c['memory'], c['id'])  # a chat from before it cannot have called it
 
-    def test_the_examples_in_the_prompt_are_the_train_split_and_nothing_else(self):
+    def test_the_examples_in_each_prompt_are_its_train_cases_and_nothing_else(self):
         """An example shown to the judge must not be scored (leakage), and every example shown must be a train case."""
-        for c in self.cases:
-            line = f'LATEST ({c["trigger"]}): {c["latest"]}\n'
-            if c['split'] == 'train':
-                self.assertIn(line, self.prompt, c['id'])
-            else:
-                self.assertNotIn(line, self.prompt, f'{c["id"]} is in the prompt but is scored')
-        shown = self.prompt.count('LATEST (') - 1  # the last one is the placeholder line
-        self.assertEqual(shown, sum(c['split'] == 'train' for c in self.cases))
+        for rules, prompt in self.prompts.items():
+            for c in self.cases:
+                line = f'LATEST ({c["trigger"]}): {c["latest"]}\n'
+                if c['split'] != 'train':
+                    self.assertNotIn(line, prompt, f'{c["id"]} is in a prompt but is scored')
+                elif c['answer_agent'] == rules:
+                    self.assertIn(line, prompt, c['id'])
+            shown = prompt.count('LATEST (') - 1  # the last one is the placeholder line
+            self.assertEqual(shown, sum(c['split'] == 'train' and c['answer_agent'] == rules for c in self.cases), self.PROMPTS[rules])
 
-    def test_dev_and_test_have_both_labels_and_the_prompt_has_the_placeholders(self):
+    def test_dev_and_test_have_both_labels_under_both_sets_of_rules_and_the_prompts_have_the_placeholders(self):
         for split in ('dev', 'test'):
-            labels = {c['label'] for c in self.cases if c['split'] == split}
-            self.assertEqual(labels, {'yes', 'no'}, split)
-        for placeholder in ('{{memory}}', '{{latest}}', '{{trigger}}'):
-            self.assertIn(placeholder, self.prompt)
+            for rules in (True, False):
+                labels = {c['label'] for c in self.cases if c['split'] == split and c['answer_agent'] == rules}
+                self.assertEqual(labels, {'yes', 'no'}, (split, rules))
+        for prompt in self.prompts.values():
+            for placeholder in ('{{memory}}', '{{latest}}', '{{trigger}}'):
+                self.assertIn(placeholder, prompt)
+
+    def test_a_follow_up_about_found_places_is_for_the_scout_agent_only_in_chats_from_before_the_answer_agent(self):
+        for c in self.cases:
+            if c.get('follow_up'):
+                self.assertEqual(c['label'], 'no' if c['answer_agent'] else 'yes', c['id'])
+        for split in ('dev', 'test'):
+            for rules in (True, False):
+                self.assertTrue(any(c.get('follow_up') and c['split'] == split and c['answer_agent'] == rules for c in self.cases), (split, rules))
+
+    def test_only_the_older_rules_hand_follow_ups_to_the_scout_agent(self):
+        self.assertIn(OLD_FOLLOW_UP_RULE, self.prompts[False])
+        self.assertNotIn(OLD_FOLLOW_UP_RULE, self.prompts[True])
+        self.assertIn('`answer_agent`', self.prompts[True])
+        self.assertNotIn('answer_agent', self.prompts[False])
+
+
+class Calibration(unittest.TestCase):
+    @staticmethod
+    def case(case_id, label, rules, added=None):
+        extra = {'added': added} if added else {}
+        return {'id': case_id, 'split': 'dev', 'label': label, 'answer_agent': rules, 'trigger': 'person_message', 'latest': case_id, 'memory': case_id, **extra}
+
+    def test_each_case_is_judged_by_its_rules_and_the_summary_counts_them_apart(self):
+        cases = [self.case('a', 'yes', True), self.case('b', 'no', True, 'answer_agent'), self.case('c', 'no', True, 'answer_agent'),
+                 self.case('d', 'yes', False, 'answer_agent'), {**self.case('e', 'no', True), 'split': 'test'}]
+        used = []
+
+        def prompt_file(name='scout-call-judge'):
+            used.append(name)
+            return mock.Mock(version=2 if name == 'scout-call-judge' else 1, compile=lambda **values: values['latest'])
+        replies = {'a': 'yes', 'b': 'no', 'c': 'yes', 'd': 'yes'}  # the judge gets "c" wrong
+        with mock.patch.object(calibration, 'load_cases', return_value=cases), mock.patch.object(ev, 'judge_prompt', side_effect=prompt_file):
+            rows, summary = calibration.calibrate('dev', ask=lambda prompt: {'should_call_scout': replies[prompt], 'critique': ''})
+        self.assertEqual([r['id'] for r in rows], ['a', 'b', 'c', 'd'])
+        self.assertEqual([r['answer_agent'] for r in rows], [True, True, True, False])
+        self.assertEqual(used[:4], ['scout-call-judge'] * 3 + ['scout-call-judge-before-answer-agent'])
+        self.assertEqual((summary['yes'], summary['no']), ('2 of 2', '1 of 2'))
+        self.assertEqual(summary['groups'], {
+            'rules with the answer agent': {'yes': '1 of 1', 'no': '1 of 2'},
+            'rules from before the answer agent': {'yes': '1 of 1', 'no': '0 of 0'},
+            'earlier cases': {'yes': '1 of 1', 'no': '0 of 0'},
+            'new cases': {'yes': '1 of 1', 'no': '1 of 2'}})
+        self.assertEqual(summary['prompt'], 'scout-call-judge v2, scout-call-judge-before-answer-agent v1')
+
+
+
+class NearMe(unittest.TestCase):
+    """Near me: the coordinator asks the person's browser for their position (the ask_browser tool). The browser's answer used to leave the
+    trigger 'other', so the call could not be decided and every near-me session stayed 'unknown'."""
+    TOOLS3 = TOOLS + [{'role': 'tool', 'content': {'type': 'function', 'function': {'name': 'ask_browser'}}}]
+
+    @staticmethod
+    def browser_answer(text):
+        return {'role': 'tool', 'name': 'ask_browser', 'content': text}
+
+    def chat(self, sentence):
+        return [SYSTEM, user('gyms near me'), scout_call('gyms near me'), report('needs_input', missing=['location']),
+                out_call('ask_browser'), self.browser_answer(sentence)] + self.TOOLS3
+
+    def test_an_allowed_or_blocked_answer_is_its_own_trigger(self):
+        for sentence in ('Position received.', 'Position not available: the person blocked location access.'):
+            self.assertEqual(ev.trigger_of(self.chat(sentence)), ('browser_answer', sentence))
+
+    def test_typed_words_are_the_persons_own_answer(self):
+        self.assertEqual(ev.trigger_of(self.chat('The person typed instead: Adyar Chennai.')), ('person_answer', 'Adyar Chennai'))
+        self.assertEqual(ev.trigger_of(self.chat('The person typed instead: never mind.')), ('person_answer', 'never mind'))
+
+    def test_the_scout_report_that_asked_for_the_location_is_still_a_report(self):
+        chat = [SYSTEM, user('gyms near me'), scout_call('gyms near me'), report('needs_input', missing=['location'])] + self.TOOLS3
+        self.assertEqual(ev.trigger_of(chat), ('scout_report', 'needs_input'))
+
+    def test_after_the_browser_answered_a_scout_call_is_expected_by_rule_without_asking_the_judge(self):
+        def judge_must_not_be_asked(prompt):
+            raise AssertionError('the judge model must not be asked for a browser answer')
+        call = {'trigger': 'browser_answer', 'latest': 'Position received.', 'memory': ''}
+        expected, source, critique = ev.expected_call(call, ask=judge_must_not_be_asked)
+        self.assertEqual((expected, source), ('yes', 'rule'))
+        self.assertIn('Position received.', critique)
+
+    def test_verdicts_after_the_browser_answered(self):
+        self.assertEqual(ev.verdict_of('yes', True), ('pass', 'none'))
+        self.assertEqual(ev.verdict_of('yes', False), ('fail', 'not_called'))
+
+    def test_what_the_coordinator_did_when_it_asked_the_browser(self):
+        self.assertEqual(ev.action_of(out_call('ask_browser')), (False, "Asked the person's browser for their position"))
+
+    def test_a_typed_answer_is_judged_like_any_answer_with_the_typed_words_in_the_memory(self):
+        seen = {}
+
+        def judge(prompt):
+            seen['prompt'] = prompt
+            return {'should_call_scout': 'yes', 'critique': 'a place'}
+        messages = self.chat('The person typed instead: Adyar Chennai.')
+        kind, latest = ev.trigger_of(messages)
+        call = {'trigger': kind, 'latest': latest, 'memory': ev.render_memory(messages)}
+        with mock.patch.object(ev, 'judge_prompt', return_value=mock.Mock(compile=lambda **kw: json.dumps(kw), version=0)):
+            expected, source, _ = ev.expected_call(call, ask=judge)
+        self.assertEqual(expected, 'yes')
+        sent = json.loads(seen['prompt'])
+        self.assertEqual((sent['latest'], sent['trigger']), ('Adyar Chennai', 'person_answer'))
+        self.assertIn('Person answered: Adyar Chennai', sent['memory'])
+
+    def test_a_whole_near_me_session_has_no_undecided_call(self):
+        report2 = report('ready', use_device_location=True)
+        decisions = {
+            'first message': ([SYSTEM, user('gyms near me')] + self.TOOLS3, out_call('scout_agent', request='gyms near me')),
+            'after the report that needs the location': ([SYSTEM, user('gyms near me'), scout_call('gyms near me'), report('needs_input', missing=['location'])] + self.TOOLS3,
+                                                         out_call('ask_browser')),
+            'after the browser answered': (self.chat('Position received.'), out_call('scout_agent', request='gyms near me')),
+            'after the final report': (self.chat('Position received.')[:-len(self.TOOLS3)] + [scout_call('gyms near me'), report2] + self.TOOLS3, out_text('Found 20 gyms near you.')),
+        }
+        for name, (messages, output) in decisions.items():
+            kind, latest = ev.trigger_of(messages)
+            with mock.patch.object(ev, 'judge_prompt', return_value=FakePrompt()):  # without this the prompt is read from Langfuse for real
+                expected, _, _ = ev.expected_call({'trigger': kind, 'latest': latest, 'memory': ev.render_memory(messages)},
+                                                  ask=lambda prompt: {'should_call_scout': 'yes', 'critique': 'a place search'})
+            self.assertIsNotNone(expected, name)
+            verdict, _ = ev.verdict_of(expected, ev.action_of(output)[0])
+            if name in ('after the report that needs the location', 'after the final report'):
+                self.assertEqual(expected, 'no', name)  # a report just came back: the coordinator relays it, it does not search again
+            self.assertEqual(verdict, 'pass', name)
+
+
+def definition(name):
+    """A tool definition the way Langfuse lists it in a model call's input: a tool message with a dict as content, after the chat."""
+    return {'role': 'tool', 'content': {'type': 'function', 'function': {'name': name, 'description': f'{name} tool', 'parameters': {'type': 'object'}}}}
+
+
+TOOLS_NOW = [definition(n) for n in ('ask_user', 'ask_browser', 'scout_agent', 'answer_agent')]  # today's app, as seen in session 384d8ef2...
+
+
+def answer_result(**result):
+    """What the answer_agent tool returns to the coordinator (app/answer_agent.py): a JSON string."""
+    return {'role': 'tool', 'name': 'answer_agent', 'content': json.dumps(result, ensure_ascii=False)}
+
+
+class AnswerAgentContract(unittest.TestCase):
+    """What eval 4 and eval 7 both read about the answer agent."""
+    CHAT = [SYSTEM, user('gyms in Koramangala'), scout_call('gyms in Koramangala'), report('ready'), out_text('I found 20 gyms.'), user('which opens earliest?'),
+            out_call('answer_agent', question='Which gym opens earliest?')]
+
+    def test_a_result_with_words_is_an_answer_report_that_has_an_answer(self):
+        chat = self.CHAT + [answer_result(status='answered', answer='Live Fitness Gym opens at 5 am.', searches=[])] + TOOLS_NOW
+        self.assertEqual(ev.trigger_of(chat), ('answer_report', True))
+
+    def test_a_result_that_failed_but_has_words_for_the_person_still_has_an_answer(self):
+        chat = self.CHAT + [answer_result(status='failed', answer='I could not answer that just now.', searches=[])] + TOOLS_NOW
+        self.assertEqual(ev.trigger_of(chat), ('answer_report', True))
+
+    def test_a_result_without_words_is_an_answer_report_without_an_answer(self):
+        empty = [answer_result(status='failed'), answer_result(status='answered', answer='   '), answer_result(status='answered', answer=None),
+                 {'role': 'tool', 'name': 'answer_agent', 'content': 'Error: ValueError()'}]
+        for message in empty:
+            self.assertEqual(ev.trigger_of(self.CHAT + [message] + TOOLS_NOW), ('answer_report', False), message)
+
+    def test_the_answer_given_to_the_person_ends_the_turn_and_the_next_message_is_the_persons(self):
+        chat = self.CHAT + [answer_result(status='answered', answer='At 5 am.'), out_text('At 5 am.'), user('and the second one?')] + TOOLS_NOW
+        self.assertEqual(ev.trigger_of(chat), ('person_message', 'and the second one?'))
+
+    def test_a_call_that_was_offered_the_answer_agent(self):
+        self.assertTrue(ev.has_answer_agent([SYSTEM, user('hello')] + TOOLS_NOW))
+
+    def test_a_call_from_before_the_answer_agent(self):
+        self.assertFalse(ev.has_answer_agent([SYSTEM, user('hello')] + TOOLS))
+        self.assertFalse(ev.has_answer_agent([]))
+        self.assertFalse(ev.has_answer_agent(None))
+
+    def test_words_about_the_answer_agent_in_the_chat_are_not_an_offered_tool(self):
+        chat = [SYSTEM, user('answer_agent'), answer_result(status='answered', answer='x'), {'role': 'tool', 'name': 'answer_agent', 'content': {'answer': 'x'}}]
+        self.assertFalse(ev.has_answer_agent(chat + TOOLS))
+
+
+OLD_FOLLOW_UP_RULE = 'It is still place discovery, so the scout agent gets it.'  # the rule from before the app had the answer agent
+
+
+class PromptFile:
+    """Stands in for Langfuse prompt management: serves the prompt file in prompts/ that the code asks for."""
+    version = 1
+
+    def __init__(self, name='scout-call-judge'):
+        self.name = name
+
+    def compile(self, **values):
+        text = (HERE / 'prompts' / f'{self.name}.md').read_text(encoding='utf-8')
+        for key, value in values.items():
+            text = text.replace('{{' + key + '}}', str(value))
+        return text
+
+
+class FollowUps(unittest.TestCase):
+    """The bug: eval 4 was written before the answer agent, so a follow-up correctly handed to answer_agent was marked not_called
+    (seen live in sessions c5c3aa21329d4534bc2831f912eeee78 and 428a31f6b9bf4ddfbe1829e7f003ac02).
+
+    The judge here is a stand-in that reads nothing but the follow-up rule of the prompt it is handed: the cases below are follow-ups
+    by construction, so what decides the verdict is which rules the eval chose for that model call."""
+    FOLLOW_UP = 'which one opens earliest?'
+
+    def ask(self, prompt):
+        self.prompts.append(prompt)
+        follow_up = f'LATEST (person_message): {self.FOLLOW_UP}\n' in prompt
+        yes = not follow_up or OLD_FOLLOW_UP_RULE in prompt
+        return {'critique': 'read from the rules', 'should_call_scout': 'yes' if yes else 'no'}
+
+    def run_chat(self, tools, follow_up_output):
+        self.prompts = []
+        m1 = [SYSTEM, user('gyms in Koramangala Bangalore')]
+        m2 = m1 + [scout_call('gyms in Koramangala Bangalore'), report('ready')]
+        m3 = m2 + [out_text('I found 20 gyms.'), user(self.FOLLOW_UP)]
+        rows = [generation('f1', '2026-11-30T09:00:00Z', m1 + tools, out_call('scout_agent', request='gyms in Koramangala Bangalore')),
+                generation('f2', '2026-11-30T09:00:30Z', m2 + tools, out_text('I found 20 gyms.')),
+                generation('f3', '2026-11-30T09:01:00Z', m3 + tools, follow_up_output)]
+        with mock.patch.object(ev.eval_core, '_paged', return_value=rows), mock.patch.object(ev, 'judge_prompt', side_effect=PromptFile):
+            return [ev.judge(c, ask=self.ask) for c in ev.pull_calls('sess1')]
+
+    def test_a_follow_up_handed_to_the_answer_agent_passes(self):
+        results = self.run_chat(TOOLS_NOW, out_call('answer_agent', question='Which gym opens earliest?'))
+        self.assertEqual([(r['expected'], r['verdict'], r['failure_type']) for r in results],
+                         [('yes', 'pass', 'none'), ('no', 'pass', 'none'), ('no', 'pass', 'none')])
+
+    def test_a_follow_up_sent_to_the_scout_agent_again_now_fails(self):
+        result = self.run_chat(TOOLS_NOW, out_call('scout_agent', request='gyms in Koramangala that open earliest'))[-1]
+        self.assertEqual((result['expected'], result['verdict'], result['failure_type']), ('no', 'fail', 'called_wrongly'))
+
+    def test_an_old_chat_without_the_answer_agent_keeps_the_old_rule(self):
+        result = self.run_chat(TOOLS, out_call('scout_agent', request='gyms in Koramangala that open earliest'))[-1]
+        self.assertEqual((result['expected'], result['verdict'], result['failure_type']), ('yes', 'pass', 'none'))
+        result = self.run_chat(TOOLS, out_text('I cannot tell which opens earliest.'))[-1]
+        self.assertEqual((result['expected'], result['verdict'], result['failure_type']), ('yes', 'fail', 'not_called'))
+
+    def test_each_result_says_which_rules_judged_it(self):
+        now = self.run_chat(TOOLS_NOW, out_call('answer_agent', question='Which gym opens earliest?'))[-1]
+        old = self.run_chat(TOOLS, out_text('x'))[-1]
+        self.assertEqual((now['answer_agent'], old['answer_agent']), (True, False))
+        self.assertIn('prompt v1', now['source'])
+        self.assertNotIn('before the answer agent', now['source'])
+        self.assertIn('rules from before the answer agent', old['source'])
+
+    def test_what_the_coordinator_did_when_it_called_the_answer_agent(self):
+        self.assertEqual(ev.action_of(out_call('answer_agent', question='Which gym opens earliest?', search_ids=['s1'])),
+                         (False, 'Called the answer agent: "Which gym opens earliest?"'))
+
+    def test_a_scout_call_next_to_the_answer_agent_still_counts(self):
+        both = {'role': 'assistant', 'content': '', 'tool_calls': [{'name': 'answer_agent', 'args': {'question': 'q'}}, {'name': 'scout_agent', 'args': {'request': 'r'}}]}
+        self.assertTrue(ev.action_of(both)[0])
+
+
+class JudgePrompts(unittest.TestCase):
+    def test_each_set_of_rules_is_read_from_langfuse_under_its_own_name_and_kept_apart(self):
+        asked = []
+
+        class FakeLangfuse:
+            def __init__(self, **keys):
+                pass
+
+            def get_prompt(self, name, **options):
+                asked.append((name, options['label']))
+                return mock.Mock(read_as=name)
+        with mock.patch.dict(sys.modules, {'langfuse': types.SimpleNamespace(Langfuse=FakeLangfuse)}), mock.patch.dict(ev._prompts, clear=True):
+            now, before = ev.judge_prompt(), ev.judge_prompt(ev.OLD_JUDGE_PROMPT)
+            self.assertEqual((now.read_as, before.read_as), ('scout-call-judge', 'scout-call-judge-before-answer-agent'))
+            self.assertIs(ev.judge_prompt(ev.JUDGE_PROMPT), now)  # read once
+        self.assertEqual(asked, [('scout-call-judge', 'draft'), ('scout-call-judge-before-answer-agent', 'draft')])
+
+    def test_the_saved_session_names_the_rules_it_was_judged_by(self):
+        for tools, named in ((TOOLS_NOW, 'v1'), (TOOLS, 'v1 (rules from before the answer agent)')):
+            rows = [generation('p1', '2026-11-30T09:00:00Z', [SYSTEM, user('hello')] + tools, out_text('Hi.'))]
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(ev, 'HERE', Path(folder)), mock.patch.object(ev, 'judge_prompt', side_effect=PromptFile), \
+                    mock.patch.object(ev.eval_core, '_paged', return_value=rows):
+                ev.run_session('sess1', ask=lambda prompt: {'should_call_scout': 'no', 'critique': 'a greeting'})
+                saved = json.loads((Path(folder) / 'scout_call_sessions.json').read_text(encoding='utf-8'))['sess1']
+            self.assertEqual((saved['verdict'], saved['prompt']), ('pass', named))
+
+
+class AnswerReport(unittest.TestCase):
+    """The answer agent's result came back to the coordinator. With words the app ends the turn itself; without, the coordinator carries on."""
+
+    @staticmethod
+    def judge_must_not_be_asked(prompt):
+        raise AssertionError('the judge model must not be asked for an answer report')
+
+    def judge(self, latest, called):
+        call = {'trigger': 'answer_report', 'latest': latest, 'memory': '', 'called_scout': called, 'did': 'x', 'answer_agent': True}
+        return ev.judge(call, ask=self.judge_must_not_be_asked)
+
+    def test_after_an_answer_with_words_no_scout_call_is_expected(self):
+        result = self.judge(True, False)
+        self.assertEqual((result['expected'], result['source'], result['verdict'], result['failure_type']), ('no', 'rule', 'pass', 'none'))
+        result = self.judge(True, True)
+        self.assertEqual((result['verdict'], result['failure_type']), ('fail', 'called_wrongly'))
+
+    def test_after_an_answer_without_words_the_call_is_not_judged(self):
+        for called in (True, False):
+            result = self.judge(False, called)
+            self.assertEqual((result['expected'], result['source'], result['verdict'], result['failure_type']), (None, 'rule', 'na', None))
+
+    def test_a_call_that_is_not_judged_does_not_change_the_session_verdict(self):
+        p, f, u, na = ({'verdict': v} for v in ('pass', 'fail', 'unknown', 'na'))
+        self.assertEqual(ev.session_verdict([p, na]), 'pass')
+        self.assertEqual(ev.session_verdict([na, f]), 'fail')
+        self.assertEqual(ev.session_verdict([na, u]), 'unknown')
+        self.assertEqual(ev.session_verdict([na]), 'does not apply')  # nothing was judged, so it is not a pass
+
+    def test_the_run_prints_a_call_that_is_not_judged(self):
+        row = {'verdict': 'na', 'failure_type': None, 'trigger': 'answer_report', 'expected': None, 'did': 'x', 'memory': '', 'source': 'rule', 'critique': ''}
+        with mock.patch.object(ev, 'run_session', return_value=[row]), mock.patch('builtins.print') as printed:
+            ev.run(['s1'])
+        self.assertIn('not judged', ' '.join(str(a) for c in printed.call_args_list for a in c.args))
 
 
 if __name__ == '__main__':

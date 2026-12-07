@@ -1,0 +1,115 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-11-28T04:36:30.864Z",
+   "kind": "message",
+   "said": "I want gyms in Koramangala Bangalore",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "I want gyms in Koramangala Bangalore",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "s07c4ca584edc",
+      "query": "gyms in Koramangala Bangalore",
+      "area": "Koramangala",
+      "city": "Bangalore",
+      "count": 20,
+      "device": false
+     }
+    }
+   ],
+   "reply": "I found 20 gyms in Koramangala, Bangalore. The top one is Live Fitness Gym with a 4.9 rating from 1,063 reviews.",
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-11-28T06:38:52.946Z",
+   "kind": "message",
+   "said": "funtion halls near me",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "function halls near me",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "location"
+      ],
+      "question": null,
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask_device"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 3,
+   "time": "2026-11-28T06:39:03.189Z",
+   "kind": "device",
+   "said": "Position received.",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "function halls near me Position received.",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "sc72f484d6db1",
+      "query": "function halls",
+      "area": null,
+      "city": null,
+      "count": 20,
+      "device": true
+     }
+    }
+   ],
+   "reply": "I found 20 function halls near you. The top one is Tok's Private Party Room with a 4.8 rating from 197 reviews.",
+   "error": null
+  }
+ ],
+ "searches": {
+  "s07c4ca584edc": {
+   "id": "s07c4ca584edc",
+   "label": "S1",
+   "query": "gyms in Koramangala Bangalore",
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "count": 20,
+   "device": false,
+   "turn": 1,
+   "step": 0
+  },
+  "sc72f484d6db1": {
+   "id": "sc72f484d6db1",
+   "label": "S2",
+   "query": "function halls",
+   "area": null,
+   "city": null,
+   "count": 20,
+   "device": true,
+   "turn": 3,
+   "step": 0
+  }
+ },
+ "environment": "development"
+}

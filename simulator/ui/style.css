@@ -60,6 +60,11 @@ main{max-width:1180px;margin:0 auto;padding:36px 20px 30px;display:grid;grid-tem
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .chip{font:500 13px var(--sans);color:var(--ink);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:.15s}
 .chip:hover{border-color:var(--mint-line);background:var(--mint);transform:translateY(-1px)}
+.loc-note{font-size:12.5px;color:var(--muted);margin-top:2px}
+.loc-actions{margin-top:8px}
+.loc-btn{white-space:normal;background:var(--mint);border-color:var(--mint-line)}
+.loc-btn[hidden],.loc-note[hidden]{display:none}
+.loc-btn:disabled{opacity:.6;cursor:default;transform:none}
 .chatcol.started .hero{display:none}
 
 .thread{display:flex;flex-direction:column;gap:18px;padding-bottom:18px}

@@ -63,6 +63,26 @@ footer{text-align:center;color:var(--muted);font:11px var(--mono);letter-spacing
 .runall{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 14px var(--sans);color:var(--brand-deep);background:#fff;border:1.5px solid var(--brand);border-radius:999px;padding:8px 20px;transition:background .15s,color .15s}
 .runall:hover{background:var(--brand);color:#fff}
 .runall:focus-visible{outline:3px solid var(--mint-bright);outline-offset:2px}
+/* Coordinator routing: background runs */
+.batchbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink)}
+.batchbar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.batchbar select{font:500 13px var(--sans);color:var(--ink);background:#fff;border:1px solid var(--faint);border-radius:8px;padding:4px 6px}
+.batchbar input{accent-color:var(--brand);width:15px;height:15px;margin:0}
+button.runall{cursor:pointer}
+button.runall:disabled,button.run:disabled{opacity:.55;cursor:default}
+button.runall:disabled:hover{background:#fff;color:var(--brand-deep)}
+button.run{border:0;cursor:pointer}
+button.run:disabled:hover{background:var(--brand)}
+.batchnote{margin:0 0 16px;font:500 12.5px var(--mono);color:var(--brand-deep);background:var(--mint);border:1px solid var(--mint-line);border-radius:12px;padding:8px 14px}
+.batchnote.bad{color:var(--bad);background:var(--bad-bg);border-color:#fecdd3}
+.last .called{margin-top:2px;color:var(--text)}
+.last details{margin-top:6px}
+.last summary{cursor:pointer;color:var(--brand-deep)}
+.last details p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.evals{list-style:none;margin:0;padding:8px 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:4px}
+.chipline{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--text)}
+.evalnote{margin:0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.card .actions{flex-wrap:wrap}
 /* All runs page */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:22px 0 18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}

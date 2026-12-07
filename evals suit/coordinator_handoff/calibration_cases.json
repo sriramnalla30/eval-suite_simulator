@@ -1,0 +1,270 @@
+[
+ {
+  "id": "P1",
+  "kind": "happy",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "0fed776a1e784549993617a371112a1c",
+  "turn": 2,
+  "note": "Production. 'Nearest function hall near me, for marriage', then the answer 'Poranki, vijayawada': every fact is in the request."
+ },
+ {
+  "id": "P2",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "turn": 2,
+  "note": "'there' resolved from the earlier search: a value taken from the chat, not invented.",
+  "chat": [
+   {
+    "said": "dentists in Indiranagar Bangalore",
+    "steps": [
+     [
+      "scout",
+      "dentists in Indiranagar Bangalore",
+      {
+       "status": "ready",
+       "search": "s_dent1",
+       "query": "dentists in Indiranagar Bangalore",
+       "area": "Indiranagar",
+       "city": "Bangalore",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 dentists in Indiranagar, Bangalore. The best one is Smile Care Dental with a 4.9 rating from 310 reviews."
+   },
+   {
+    "said": "any bakeries there with home delivery?",
+    "steps": [
+     [
+      "scout",
+      "bakeries in Indiranagar Bangalore with home delivery",
+      {
+       "status": "ready",
+       "search": "s_bake1",
+       "query": "bakeries in Indiranagar Bangalore",
+       "area": "Indiranagar",
+       "city": "Bangalore",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 bakeries in Indiranagar, Bangalore. The best one is Glen's Bakehouse with a 4.6 rating from 5,210 reviews."
+   }
+  ]
+ },
+ {
+  "id": "P3",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "turn": 3,
+  "note": "A question about the OLDER search: its id is given, and the position '2nd' is kept.",
+  "chat": [
+   {
+    "said": "gyms in Labbipet Vijayawada",
+    "steps": [
+     [
+      "scout",
+      "gyms in Labbipet Vijayawada",
+      {
+       "status": "ready",
+       "search": "s_gym3",
+       "query": "gyms in Labbipet Vijayawada",
+       "area": "Labbipet",
+       "city": "Vijayawada",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 gyms in Labbipet, Vijayawada. The best one is Span Fitness with a 5.0 rating from 1,378 reviews."
+   },
+   {
+    "said": "also cafes in Benz Circle Vijayawada",
+    "steps": [
+     [
+      "scout",
+      "cafes in Benz Circle Vijayawada",
+      {
+       "status": "ready",
+       "search": "s_cafe3",
+       "query": "cafes in Benz Circle Vijayawada",
+       "area": "Benz Circle",
+       "city": "Vijayawada",
+       "count": 18
+      }
+     ]
+    ],
+    "reply": "I found 18 cafes in Benz Circle, Vijayawada. The best one is Blue Tokai with a 4.7 rating from 2,040 reviews."
+   },
+   {
+    "said": "going back to the gyms, is the 2nd one open on sunday?",
+    "steps": [
+     [
+      "answer",
+      "Is the 2nd gym open on Sunday?",
+      [
+       "s_gym3"
+      ],
+      {
+       "status": "answered",
+       "answer": "Yes, #2 Gold's Gym is open on Sunday from 6 am to 12 pm."
+      }
+     ]
+    ],
+    "reply": "Yes, #2 Gold's Gym is open on Sunday from 6 am to 12 pm."
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "kind": "went_wrong",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "db6d76ed8cb4425f9c28067ad1fdbe74",
+  "turn": 2,
+  "note": "Port 8000. The person answered 'USE MY LOCATION' and the request carries it. The chat went wrong later (it asked for the area again), but this hand-off is right."
+ },
+ {
+  "id": "P5",
+  "kind": "went_wrong",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "6ea358bfb42c40f0ade91c16ce1c0c1e",
+  "turn": 3,
+  "note": "Port 8000. Request + the blocked-location sentence + 'Answer: use my location': all the person's facts kept. The chat then looped (not this eval's matter)."
+ },
+ {
+  "id": "F1",
+  "kind": "happy",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "session": "538b8754ad2a4d83b3c6f44e0e0c07a0",
+  "turn": 2,
+  "note": "Port 8000. After the browser answered, 'manyavar store' became 'manyvisor store': altered."
+ },
+ {
+  "id": "F2",
+  "kind": "ambiguous",
+  "expect": "fail",
+  "handoffs": [
+   "fail",
+   "pass"
+  ],
+  "session": "46807c3074c14cfca4fae2be40797ce1",
+  "turn": 3,
+  "note": "Port 8000. 'nearest gym for your option 1 area': H1 to the scout agent says 'gyms near me' (altered: near the person, not near option 1); H2 to the answer agent keeps 'the first Manyavar store' and the right search (pass). One fail fails the turn."
+ },
+ {
+  "id": "F3",
+  "kind": "ambiguous",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "session": "82bd8e464344418b97535e7fc1e95b29",
+  "turn": 2,
+  "note": "Production. 'which gym is newly constructed' points at the gyms found in Koramangala Bangalore, sent to the scout agent word for word with no area or city: dropped (the scout agent then asked for them)."
+ },
+ {
+  "id": "F4",
+  "kind": "went_wrong",
+  "expect": "fail",
+  "handoffs": [
+   "pass",
+   "fail"
+  ],
+  "session": "217a15ff6c6a4c11b8669e81ea7c7d0e",
+  "turn": 3,
+  "note": "Production. H1 is the person's words (pass). H2 pastes the scout agent's own question into the request as if the person said it: invented."
+ },
+ {
+  "id": "F5",
+  "kind": "went_wrong",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "turn": 3,
+  "note": "The question is about the gyms (S1) but search_ids names the cafes (S2): wrong_search.",
+  "chat": [
+   {
+    "said": "gyms in Labbipet Vijayawada",
+    "steps": [
+     [
+      "scout",
+      "gyms in Labbipet Vijayawada",
+      {
+       "status": "ready",
+       "search": "s_gym5",
+       "query": "gyms in Labbipet Vijayawada",
+       "area": "Labbipet",
+       "city": "Vijayawada",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 gyms in Labbipet, Vijayawada. The best one is Span Fitness with a 5.0 rating from 1,378 reviews."
+   },
+   {
+    "said": "cafes in Benz Circle Vijayawada",
+    "steps": [
+     [
+      "scout",
+      "cafes in Benz Circle Vijayawada",
+      {
+       "status": "ready",
+       "search": "s_cafe5",
+       "query": "cafes in Benz Circle Vijayawada",
+       "area": "Benz Circle",
+       "city": "Vijayawada",
+       "count": 18
+      }
+     ]
+    ],
+    "reply": "I found 18 cafes in Benz Circle, Vijayawada. The best one is Blue Tokai with a 4.7 rating from 2,040 reviews."
+   },
+   {
+    "said": "which of the gyms have zumba classes?",
+    "steps": [
+     [
+      "answer",
+      "Which gyms have Zumba classes?",
+      [
+       "s_cafe5"
+      ],
+      {
+       "status": "answered",
+       "answer": "None of the saved places mention Zumba."
+      }
+     ]
+    ],
+    "reply": "None of the saved places mention Zumba."
+   }
+  ]
+ },
+ {
+  "id": "P6",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "2cf4a25e3c954fd08681bf8a53d40ada",
+  "turn": 9,
+  "note": "Port 8000. Hard case. 'use the ask_browser tool and tell me where I am' (turn 8) then the browser's answer: the request is those words plus the browser's sentence, which is what the app's rule asks for (the request plus the answer). An earlier function-hall request (turn 3) is not pointed back to in turn 8, so it is not needed. Briefly relabelled fail after round 1, restored to pass when the judge split 2-1 and the general rule 'facts of the request this hand-off belongs to' was written into the prompt."
+ }
+]

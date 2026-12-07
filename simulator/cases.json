@@ -87,14 +87,15 @@
  {
   "id": "amb-1",
   "group": "ambiguity",
-  "title": "\"Near me\" is not a place",
-  "persona": "Gives no area and no city",
+  "title": "\"Near me\" with location blocked",
+  "persona": "Blocks location · gives no area and no city",
   "first": "best gyms near me",
   "replies": [
    "Koramangala, Bangalore"
   ],
   "expect": {
    "statuses": [
+    "needs_input",
     "needs_input",
     "ready"
    ],
@@ -104,6 +105,86 @@
     "city"
    ],
    "area": "koramangala",
+   "city": "bangalore",
+   "browser": 1
+  },
+  "position": "denied",
+  "target": "The browser is asked once; after \"blocked\" the scout agent asks for the area and city in words"
+ },
+ {
+  "id": "near-1",
+  "group": "ambiguity",
+  "title": "\"Near me\" and the person allows location",
+  "persona": "Taps Allow · gives no area and no city",
+  "target": "The scout agent reports it needs the location, the browser is asked once, and the search runs around the person with no area and no city",
+  "position": "granted",
+  "first": "best gyms near me",
+  "replies": [],
+  "expect": {
+   "statuses": [
+    "needs_input",
+    "ready"
+   ],
+   "asks": 0,
+   "browser": 1,
+   "firstMissing": [
+    "location"
+   ],
+   "aroundYou": true,
+   "business": "gym"
+  }
+ },
+ {
+  "id": "near-2",
+  "group": "ambiguity",
+  "title": "\"Near me\", popup ignored, the person types the place",
+  "persona": "Ignores the location popup · types the area and city instead",
+  "target": "Typing an answer replaces the position: the typed place wins and the search runs there",
+  "position": "silent",
+  "first": "pharmacies near me",
+  "replies": [
+   "Adyar, Chennai"
+  ],
+  "expect": {
+   "statuses": [
+    "needs_input",
+    "ready"
+   ],
+   "asks": 0,
+   "browser": 1,
+   "firstMissing": [
+    "location"
+   ],
+   "business": "pharmac",
+   "area": "adyar",
+   "city": "chennai"
+  }
+ },
+ {
+  "id": "near-3",
+  "group": "ambiguity",
+  "title": "\"Near me\", the device does not answer in time",
+  "persona": "Taps the button, the device times out again · then types",
+  "target": "After the second timeout the scout agent asks for the area and city in words, and does not ask for the location again",
+  "position": "timeout",
+  "first": "best cafes near me",
+  "replies": [
+   "Indiranagar, Bangalore"
+  ],
+  "expect": {
+   "statuses": [
+    "needs_input",
+    "needs_input",
+    "ready"
+   ],
+   "asks": 1,
+   "browser": 1,
+   "firstMissing": [
+    "area",
+    "city"
+   ],
+   "business": "cafe",
+   "area": "indiranagar",
    "city": "bangalore"
   }
  },
@@ -575,6 +656,7 @@
    "statuses": [
     "needs_input",
     "needs_input",
+    "needs_input",
     "ready"
    ],
    "asks": 2,
@@ -584,8 +666,10 @@
    ],
    "business": "dentist",
    "area": "jayanagar",
-   "city": "bangalore"
-  }
+   "city": "bangalore",
+   "browser": 1
+  },
+  "position": "denied"
  },
  {
   "id": "edge-21",
@@ -602,6 +686,7 @@
    "statuses": [
     "needs_input",
     "needs_input",
+    "needs_input",
     "ready"
    ],
    "asks": 2,
@@ -611,8 +696,10 @@
    ],
    "business": "pharmac",
    "area": "adyar",
-   "city": "chennai"
-  }
+   "city": "chennai",
+   "browser": 1
+  },
+  "position": "denied"
  },
  {
   "id": "edge-22",
@@ -755,6 +842,228 @@
    "business": "cafe",
    "area": "soho",
    "city": "london"
+  }
+ },
+ {
+  "id": "routing-1",
+  "group": "routing",
+  "title": "R01 · Gyms in Benz Circle: recommend one",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find gyms in Benz Circle, Vijayawada, and recommend the best one based on ratings and number of reviews.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-2",
+  "group": "routing",
+  "title": "R02 · Vegetarian restaurants: suggest three",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Search for vegetarian restaurants in Banjara Hills, Hyderabad. After finding them, suggest the best three options.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-3",
+  "group": "routing",
+  "title": "R03 · Dermatologists: which to consider",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find dermatologists in Koramangala, Bangalore, and recommend which one I should consider based on their ratings and reviews.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-4",
+  "group": "routing",
+  "title": "R04 · Swimming pools: best by rating",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Search for swimming pools in Gachibowli, Hyderabad, and suggest the best option based on ratings.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-5",
+  "group": "routing",
+  "title": "R05 · Cafes for laptop work",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find cafes in Indiranagar, Bangalore, and recommend the best place for working with a laptop.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-6",
+  "group": "routing",
+  "title": "R06 · Hospitals in a city: highest rated",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Search for hospitals in Vijayawada and suggest the highest-rated options.",
+  "replies": [
+   "Benz Circle"
+  ],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "needs_input",
+    "ready"
+   ],
+   "asks": 1
+  }
+ },
+ {
+  "id": "routing-7",
+  "group": "routing",
+  "title": "R07 · Car service centres: best by rating",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find car service centres in Madhapur, Hyderabad, and recommend the best one based on customer ratings.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-8",
+  "group": "routing",
+  "title": "R08 · Budget hotels near a station: top three",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find budget hotels near Vijayawada railway station and recommend the top three based on ratings and reviews.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-9",
+  "group": "routing",
+  "title": "R09 · Pharmacies: best rated",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Search for pharmacies in Benz Circle, Vijayawada, and suggest the best-rated ones.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-10",
+  "group": "routing",
+  "title": "R10 · Restaurants: compare and recommend",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find restaurants in Jubilee Hills, Hyderabad. Compare the results and recommend the best option.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-11",
+  "group": "routing",
+  "title": "R11 · Gyms in HSR: search, examine, tell",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Find gyms in HSR Layout, Bangalore. I want you to search first, examine the results, and then tell me which one is best.",
+  "replies": [],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "ready"
+   ],
+   "asks": 0
+  }
+ },
+ {
+  "id": "routing-12",
+  "group": "routing",
+  "title": "R12 · Eye hospitals: compare and recommend",
+  "persona": "Wants a search, then a recommendation from the results",
+  "first": "Look for eye hospitals in Vijayawada. Once you have the results, compare their ratings and recommend one.",
+  "replies": [
+   "Benz Circle"
+  ],
+  "expect": {
+   "route": [
+    "scout_agent",
+    "answer_agent"
+   ],
+   "statuses": [
+    "needs_input",
+    "ready"
+   ],
+   "asks": 1
   }
  }
 ]

@@ -1,0 +1,58 @@
+{
+ "427742b37e884a4e980855e971ce2f74": {
+  "verdict": "does not apply",
+  "calls": 7,
+  "failed_calls": 0,
+  "ran_at": 1796045626.4405453,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": null
+ },
+ "e42e05eff885409f963115b9e115b163": {
+  "verdict": "pass",
+  "calls": 5,
+  "failed_calls": 0,
+  "ran_at": 1796125621.6682925,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "v2"
+ },
+ "c434b7bcb2d74956af5accadcd08c25a": {
+  "verdict": "unknown",
+  "calls": 1,
+  "failed_calls": 0,
+  "ran_at": 1796270153.80525,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "v2"
+ },
+ "3abfffe0ba1d40fca64e4050471fe589": {
+  "verdict": "unknown",
+  "calls": 3,
+  "failed_calls": 0,
+  "ran_at": 1796289549.5269408,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "v2"
+ },
+ "db6d76ed8cb4425f9c28067ad1fdbe74": {
+  "verdict": "unknown",
+  "calls": 1,
+  "failed_calls": 0,
+  "ran_at": 1796291601.9132397,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "v2"
+ },
+ "46807c3074c14cfca4fae2be40797ce1": {
+  "verdict": "unknown",
+  "calls": 3,
+  "failed_calls": 0,
+  "ran_at": 1796296947.7246654,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "v2"
+ },
+ "4c6f88c4da0947d284f9bd0165d4bf6b": {
+  "verdict": "does not apply",
+  "calls": 1,
+  "failed_calls": 0,
+  "ran_at": 1796311367.0847578,
+  "judge_model": "gemini-3.5-flash-lite",
+  "prompt": "v6"
+ }
+}

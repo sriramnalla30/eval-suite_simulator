@@ -47,6 +47,9 @@ CASES = [
     ('no report', ref('gyms'), None, 'unknown', ['no_report']),
     ('scout failed', ref('gyms'), dict(status='failed', problem='x'), 'unknown', ['scout_failed']),
     ('extractor gave no reading', None, R('ready', 'gyms', 'Koramangala', 'Bangalore'), 'unknown', ['extractor_failed']),
+    ('near me: the scout asks for the location', None, dict(status='needs_input', business_type='malls markets', area=None, city=None, missing=['location'], use_device_location=False), 'na', []),
+    ('near me: the scout uses the position it holds', ref('gyms'), dict(status='ready', business_type='gyms', area=None, city=None, missing=[], use_device_location=True), 'na', []),
+    ('asking for area and city is not near me', ref('gyms'), dict(status='needs_input', business_type='gyms', area=None, city=None, missing=['area', 'city'], use_device_location=False), 'pass', []),
 ]
 
 bad = 0

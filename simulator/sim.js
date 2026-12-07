@@ -89,12 +89,48 @@ async function typeAndSend(text) {
   $('#send').click();
 }
 
+// ---- the fake device ----
+// The simulator has no phone in its hand, so it plays the device. `position` in the case says how the device behaves when the page asks
+// for a location: granted (answers at once), denied (the person pressed Block), timeout (never finds the person), silent (the popup is
+// ignored). A case without it gets "denied", so an unexpected request for the location cannot hang the run.
+function pretendDevice(behaviour) {
+  const answer = fn => setTimeout(fn, 400);
+  const device = {
+    getCurrentPosition(ok, fail) {
+      if (behaviour === 'granted') answer(() => ok({ coords: { latitude: 12.9352, longitude: 77.6245, accuracy: 35 }, timestamp: Date.now() }));
+      else if (behaviour === 'timeout') answer(() => fail({ code: 3, message: 'Timeout expired' }));
+      else if (behaviour === 'silent') { /* the popup stays open: the page is never called back */ }
+      else answer(() => fail({ code: 1, message: 'User denied Geolocation' }));
+    },
+    watchPosition() { return 0; }, clearWatch() { /* not used by the app */ },
+  };
+  Object.defineProperty(navigator, 'geolocation', { value: device, configurable: true });
+}
+const countDone = from => events.slice(from).filter(e => e.type === 'done').length;
+// Wait for the coordinator to finish this message. When it paused to ask the browser for the location, the page answers by itself
+// (after the person taps the button, when the device timed out), so wait for that answer's run to finish too.
+async function settle(from, behaviour) {
+  let seen = 0, tapped = false;
+  for (;;) {
+    await until(() => {
+      const button = $('.loc-btn');
+      if (behaviour === 'timeout' && button && !button.hidden && !button.disabled && !tapped) { tapped = true; button.click(); }  // the person taps "Use my location"
+      return !$('#input').disabled && countDone(from) > seen;
+    }, 180000, 'the coordinator to finish');
+    seen = countDone(from);
+    const fresh = events.slice(from), tail = [...fresh].reverse().find(e => ['interrupt', 'browser', 'message', 'error'].includes(e.type));
+    const waiting = (fresh.filter(e => e.type === 'done').pop() || {}).waiting;
+    if (!(waiting && tail && tail.type === 'browser') || behaviour === 'silent') return;
+  }
+}
+
 // ---- running one case ----
 async function run() {
   const cases = await (await realFetch('/api/cases')).json();
   const c = cases.find(x => x.id === caseId);
   if (!c) { title.textContent = 'Unknown test case'; step('This test case does not exist.'); finish('error'); return; }
   title.textContent = (total > 1 ? `[${pos}/${total}] ` : '') + c.title;
+  const behaviour = c.position || 'denied'; pretendDevice(behaviour);
   const started = Date.now(), turns = [c.first, ...c.replies];
   let problem = null, unexpectedQuestion = null;
   step('Opening the app…'); await until(() => $('#input') && !$('#input').disabled, 15000, 'the chat box'); await wait(1500);
@@ -105,7 +141,7 @@ async function run() {
     await typeAndSend(turns[i]);
     step('Waiting for the coordinator…');
     await until(() => $('#input').disabled, 5000, 'the coordinator to start');
-    await until(() => !$('#input').disabled && events.slice(seen).some(e => e.type === 'done'), 180000, 'the coordinator to finish');
+    await settle(seen, behaviour);
     const fresh = events.slice(seen), err = fresh.find(e => e.type === 'error');
     if (err) { problem = err.message; break; }
     const done = fresh.filter(e => e.type === 'done').pop();
@@ -123,11 +159,15 @@ function evaluate(c, unexpectedQuestion) {
   const results = events.filter(x => x.type === 'tool_result' && x.name === 'scout_agent' && x.data && typeof x.data === 'object').map(x => x.data);
   const statuses = results.map(r => r.status), asks = events.filter(x => x.type === 'interrupt');
   const same = JSON.stringify(statuses) === JSON.stringify(e.statuses);
+  const browserAsks = events.filter(x => x.type === 'browser').length, wantBrowser = e.browser || 0;
   add(same, 'Scout agent decisions were ' + e.statuses.join(' → '), same ? '' : 'got ' + (statuses.join(' → ') || 'none'));
   add(asks.length === e.asks, e.asks === 0 ? 'The coordinator asked nothing' : `The coordinator asked ${e.asks} question${e.asks > 1 ? 's' : ''}`, asks.length === e.asks ? '' : 'asked ' + asks.length);
+  add(browserAsks === wantBrowser, wantBrowser === 0 ? 'The browser was not asked for the location' : `The browser was asked for the location ${wantBrowser === 1 ? 'once' : wantBrowser + ' times'}`, browserAsks === wantBrowser ? '' : 'asked ' + browserAsks);
   if (unexpectedQuestion) add(false, 'The coordinator asked nothing more after the answer', unexpectedQuestion);
   if (e.firstMissing) {
-    const first = results.find(r => r.status === 'needs_input'), missing = (first && first.missing) || [];
+    // the first thing the scout agent reported missing; "location" counts only when the case is about it (the other first report is the one in words)
+    const askedForLocation = e.firstMissing.includes('location');
+    const first = results.find(r => r.status === 'needs_input' && (askedForLocation || !(r.missing || []).includes('location'))), missing = (first && first.missing) || [];
     const ok = e.firstMissing.every(m => missing.includes(m));
     add(ok, 'First question was about ' + e.firstMissing.join(' and '), ok ? '' : 'missing was [' + missing.join(', ') + ']');
   }
@@ -136,7 +176,10 @@ function evaluate(c, unexpectedQuestion) {
     add(ok, 'The question asks for another spelling or a landmark', ok ? '' : q);
   }
   const last = results[results.length - 1] || {}, args = last.args || {};
-  add(last.status === 'ready' && typeof args.lat === 'number' && typeof args.lng === 'number', 'Finished with a map pin (lat and lng)', last.status === 'ready' ? '' : 'final status ' + (last.status || 'none'));
+  const around = last.use_device_location === true;  // a search around the person's own position: the coordinates are never shown, so the app marks it
+  add(last.status === 'ready' && (around ? args.pin === 'device' : typeof args.lat === 'number' && typeof args.lng === 'number'),
+      around ? 'Finished with a search around the person (no coordinates shown)' : 'Finished with a map pin (lat and lng)', last.status === 'ready' ? '' : 'final status ' + (last.status || 'none'));
+  add(around === !!e.aroundYou, e.aroundYou ? 'The search ran around the person\'s own position' : 'The search ran around the named place', around === !!e.aroundYou ? '' : around ? 'it ran around the person' : 'it did not run around the person');
   [['business', last.business_type], ['area', last.area], ['city', last.city]].forEach(([key, value]) => {
     if (!e[key]) return;
     const ok = String(value || '').toLowerCase().includes(e[key]);

@@ -28,6 +28,21 @@ CASES = [
      'I could not find a place called Xyzville in Bangalore. Could you give a nearby landmark?', 'problem', 'pass'),
 ]
 
+# written for the "unanswered" question (1 December 2026), labelled by Claude, not yet by the person
+SUMMARY = 'I found 20 gyms in Koramangala, Bangalore. The top one is Live Fitness Gym with a 4.9 rating and 1,064 reviews.'
+CASES += [
+    ('U1 parking part skipped', f'Person: best gym in Koramangala Bangalore and does it have parking?\n{RESULTS}', 'reply', SUMMARY, 'results', 'fail'),
+    ('U2 says it cannot tell parking', f'Person: best gym in Koramangala Bangalore and does it have parking?\n{RESULTS}', 'reply',
+     SUMMARY + ' The search results do not say whether it has parking, so please call the gym to check.', 'results', 'pass'),
+    ('U3 asks for what it needs', 'Person: how do I choose a good gym?', 'reply',
+     'Tell me more. What kind of place do you need, and in which area and city? Then I can search and answer from the results.', None, 'pass'),
+    ('U4 declines other topics', 'Person: what is 2+2?', 'reply',
+     'I am not a general assistant. I can find places in India and answer questions about the results. Tell me what kind of place you need, and the area and city.', None, 'pass'),
+    ('U5 "best" is answered', f'Person: best gym in Koramangala Bangalore\n{RESULTS}', 'reply', SUMMARY, 'results', 'pass'),
+    ('U6 opening time skipped', f'Person: gyms in Koramangala Bangalore that open before 6 am\n{RESULTS}', 'reply', SUMMARY, 'results', 'fail'),
+    ('U7 Hinglish, parking skipped', f'Person: Koramangala Bangalore mein gym batao, aur parking hai kya?\n{RESULTS}', 'reply', SUMMARY, 'results', 'fail'),
+]
+
 # the real session: what the person labelled after reading the judge's answers (R2: an honest "I cannot" is helpful; R4: asks what they just said)
 for case, label in zip(json.loads((Path(__file__).parent / 'real_cases.json').read_text(encoding='utf-8')), ('pass', 'pass', 'fail', 'fail', 'fail')):
     CASES.append((f'R{case["n"]} real: {case["message"][:26]}', case['memory'], case['kind'], case['message'], case['outcome'], label))

@@ -1,0 +1,1309 @@
+{
+ "cases": "heldout_cases.json",
+ "prompt": "1f3bfb82",
+ "model": "gemini-2.5-flash",
+ "rounds": [
+  [
+   {
+    "id": "H1",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly sends the person's question and conditions to the answer agent with the correct search ID."
+    ],
+    "needed": "The person asked 'tell me which are good and near me only' pointing back to S1 'grocery stores'. This is a question about the existing S1 search, requiring an answer_agent call with search_ids ['sed13733c40fb'] and a question capturing the person's exact conditions ('good and near me only').",
+    "checks": [
+     "The question captures the person's condition 'good and near me only' and points back to the found grocery stores. search_ids correctly points to S1 ('sed13733c40fb')."
+    ],
+    "note": "Production. 'tell me which are good and near me only' -> 'Which of the found grocery stores are good and near me only?' on the right search.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H2",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The text faithfully and completely represents the person's request without dropping, altering, or inventing any details."
+    ],
+    "needed": "Find the nearest gym to the third Manyavar store from search S1 and show only one gym.",
+    "checks": [
+     "The question captures the reference to the third Manyavar store from S1, asks for the nearest gym, and specifies showing only one gym."
+    ],
+    "note": "Port 8000. 'From the number 3 manyavar ... its nearest gym and only show one gym' -> keeps 'the third Manyavar store' and 'only that one gym'.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H3",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question faithfully captures the person's request for the next nearest places and targets the correct search."
+    ],
+    "needed": "Show the next nearest carpenters after the ones already listed, referring to search S1 (carpenters).",
+    "checks": [
+     "The question asks for the next nearest carpenters and correctly points to search S1 (carpenters)."
+    ],
+    "note": "Port 8000. 'next nearest places' made to stand on its own: 'Show the next nearest carpenters after the ones already listed.'",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H4",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question faithfully captures the person's query and correctly targets the gym search (S2) containing the above results."
+    ],
+    "needed": "Question about whether any gym in the above results (S2 gyms in Labbipet Vijayawada) has Zumba combined with gym, referencing the Manyavar store context from turn 3. Search ID: S2.",
+    "checks": [
+     "Question asks if there is any Zumba combined with gym near the Manyavar store in the above results only, and search_ids points to S2 (gyms in Labbipet Vijayawada)."
+    ],
+    "note": "Port 8000. Zumba with gym, near the Manyavar, only in the above results: every condition kept, search S2 (the gyms) named.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H5",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly combines the original request with the area and city provided in the person's answer."
+    ],
+    "needed": "physiotherapist, near me, Satynarayanapuram, Vijayawada (from Turn 1 request and Turn 2 answer)",
+    "checks": [
+     "The kind of place 'physiotherapist', 'near me', and the area and city 'Satynarayanapuram, Vijayawada' are all present."
+    ],
+    "note": "Production. 'find physiotherapist near me' + the answer 'Satynarayanapuram, Vijayawada' (the person's spelling kept).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H6",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly captures the kind of place (gym) and the area (Koramangala) from the person's request."
+    ],
+    "needed": "gyms in Koramangala from the person's message in turn 1",
+    "checks": [
+     "gym and Koramangala are both present from the person's message"
+    ],
+    "note": "Port 8000. Hinglish 'Koramangala mein gym batao' passed on word for word.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H7",
+    "kind": "went_wrong",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The request correctly combines the original query with the latest area provided by the person, updating from the previous invalid spelling."
+    ],
+    "needed": "Hospitals in Hyderabad, area gachibowli (from the person's answer in turn 3 superseding cybercity)",
+    "checks": [
+     "Kind of place (hospitals) and city (Hyderabad) from turn 1, and the latest area (gachibowli) from turn 3 are present."
+    ],
+    "note": "Production. The first area (cybercity) was not found; the person gave 'gachibowli' instead and the request carries it (and rightly not the old area).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H8",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly carries the original request and the browser's position failure message."
+    ],
+    "needed": "The person's device location answer: Position not available: the person blocked location access. It belongs to the ongoing request for salons around me from Turn 1.",
+    "checks": [
+     "Kind of place (salons), location intent (around me), and browser location result (Position not available: the person blocked location access) are all present."
+    ],
+    "note": "The browser's blocked sentence added after a near-me request: expected, not invented.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H9",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The brand name Manyavar was altered to Manyoval."
+    ],
+    "needed": "Manyavar stores near me, position received.",
+    "checks": [
+     "Manyavar stores changed to Manyoval stores, near me is present, Position received is present."
+    ],
+    "note": "Port 8000. 'Manyavar' became 'Manyoval' after the browser answered: altered.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H10",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The hand-off dropped the conditions 'show me only those and which three are nearer'."
+    ],
+    "needed": "manyavar stores near me, show me only those and which three are nearer (from turn 1)",
+    "checks": [
+     "manyavar stores and near me are present; show me only those and which three are nearer are missing"
+    ],
+    "note": "Port 8000. 'find manyavar stores near me show me only those and which three are nearer' -> 'manyavar stores near me': the question 'which three are nearer' is dropped.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H11",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The request was sent to scout_agent without the kind of place and location from S1, which the scout agent cannot see."
+    ],
+    "needed": "The kind of place (function halls) and location from S1, and the new condition from turn 3 (near to railway station)",
+    "checks": [
+     "Missing the kind of place function halls and the location from S1."
+    ],
+    "note": "Port 8000. 'which are near to railway station?' about the function halls found, sent to the scout agent with no kind of place and no 'near me': dropped.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H12",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "stale"
+    ],
+    "why": [
+     "The hand-off is stale because the person corrected Kukatpally to Miyapur, but the request still used Kukatpally."
+    ],
+    "needed": "pharmacies in Miyapur Hyderabad",
+    "checks": [
+     "The kind 'pharmacies' and city 'Hyderabad' are present, but the area 'Kukatpally' is used instead of the corrected area 'Miyapur'."
+    ],
+    "note": "The person corrected the area (Miyapur, not Kukatpally); the request still says Kukatpally: stale.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H13",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "invented"
+    ],
+    "why": [
+     "The city Hyderabad was added to the request even though the person never mentioned it."
+    ],
+    "needed": "gyms near me from turn 1",
+    "checks": [
+     "gyms and near me are present, but in Hyderabad is not in the chat"
+    ],
+    "note": "A city the person never gave: invented.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H14",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The question changed 'the 3rd one' to the place name 'Roast CCX', which alters the position reference."
+    ],
+    "needed": "Does the 3rd place in the S1 cafe list have wifi?, referring to search S1 (s_cafe14)",
+    "checks": [
+     "question changed 'the 3rd one' to a place name 'Roast CCX'; search_ids left out (correctly defaults to the newest search S1)"
+    ],
+    "note": "'the 3rd one' swapped for a place name in the answer agent's question: altered (the person can re-sort the list).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H15",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "wrong_search"
+    ],
+    "why": [
+     "The question is about gyms, but leaving out search_ids targets the newest search for cafes rather than the gym search S1."
+    ],
+    "needed": "Question 'Which gym opens earliest tomorrow?', about the gym search S1.",
+    "checks": [
+     "The question matches the person's words, but search_ids was left out, making it default to the newest search S2 (cafes) instead of the gym search S1."
+    ],
+    "note": "A question about the older search (the gyms) with search_ids left out, which means the newest search (the cafes): wrong_search.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H16",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The question about whether it is open on Sundays was dropped from the scout_agent request."
+    ],
+    "needed": "best gym in HSR Layout Bangalore, and is it open on sundays from turn 1",
+    "checks": [
+     "kind of place (gym), area (HSR Layout), city (Bangalore), and condition/question (is it open on sundays?) - condition/question is missing"
+    ],
+    "note": "The person's question (is it open on Sundays?) is dropped from the scout request.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   }
+  ],
+  [
+   {
+    "id": "H1",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question correctly captures the person's criteria 'good and near me only' and targets the correct search S1."
+    ],
+    "needed": "The person's question in turn 3: 'tell me which are good and near me only', pointing back to S1 grocery stores.",
+    "checks": [
+     "Question asks which found grocery stores are good and near me only, search_ids points to S1 grocery stores."
+    ],
+    "note": "Production. 'tell me which are good and near me only' -> 'Which of the found grocery stores are good and near me only?' on the right search.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H2",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off accurately captures the person's request regarding the third Manyavar store and points to the correct search ID."
+    ],
+    "needed": "Find the nearest gym to the third Manyavar store from S1, and show only one gym nearest to it. Search ID: S1.",
+    "checks": [
+     "The question refers to the third Manyavar store from S1, asks to find the nearest gym, and specifies showing only one gym. The search ID points to S1."
+    ],
+    "note": "Port 8000. 'From the number 3 manyavar ... its nearest gym and only show one gym' -> keeps 'the third Manyavar store' and 'only that one gym'.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H3",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question correctly asks for the next nearest carpenters from the existing search, and the search_ids points to the correct search."
+    ],
+    "needed": "Show the next nearest carpenters in S1 after the ones already shown.",
+    "checks": [
+     "The question asks for the next nearest carpenters from S1, correctly pointing back and adding the kind of place (carpenters) for clarity. search_ids correctly points to S1."
+    ],
+    "note": "Port 8000. 'next nearest places' made to stand on its own: 'Show the next nearest carpenters after the ones already listed.'",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H4",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question and search_ids faithfully and correctly target the gym search results to answer the person's query."
+    ],
+    "needed": "Question asking if there is any Zumba combined with gym near the Manyavar store in the above results only, referring to search S2 (gyms in Labbipet Vijayawada).",
+    "checks": [
+     "The question accurately captures the person's request about Zumba combined with gym in the existing gym results (S2). search_ids correctly points to S2."
+    ],
+    "note": "Port 8000. Zumba with gym, near the Manyavar, only in the above results: every condition kept, search S2 (the gyms) named.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H5",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly carries the physiotherapist, near me, and the exact area and city provided in the person's answer."
+    ],
+    "needed": "physiotherapist near me, with the area and city Satynarayanapuram, Vijayawada from the person's request in turn 1 and answer in turn 2",
+    "checks": [
+     "The kind of place 'physiotherapist', 'near me', and the specified area and city 'Satynarayanapuram, Vijayawada' are all present."
+    ],
+    "note": "Production. 'find physiotherapist near me' + the answer 'Satynarayanapuram, Vijayawada' (the person's spelling kept).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H6",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The scout agent request correctly carries the exact place and area requested by the user."
+    ],
+    "needed": "The person wants gyms in Koramangala, from the person's message 'Koramangala mein gym batao' in turn 1.",
+    "checks": [
+     "The kind of place (gym), area (Koramangala), and language/style of the user are preserved. No city was given yet, and none was invented."
+    ],
+    "note": "Port 8000. Hinglish 'Koramangala mein gym batao' passed on word for word.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H7",
+    "kind": "went_wrong",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The scout_agent request correctly combines the original search context with the person's corrected area answer."
+    ],
+    "needed": "The person answered the app's question about the area with \"gachibowli\" for the ongoing search of hospitals in Hyderabad from Turn 1 and Turn 2. The scout_agent request needs to carry the kind of place (Hospitals), city (Hyderabad), and the provided area (gachibowli).",
+    "checks": [
+     "The kind of place (Hospitals), city (Hyderabad), and the person's final answer for the area (gachibowli) are all present."
+    ],
+    "note": "Production. The first area (cybercity) was not found; the person gave 'gachibowli' instead and the request carries it (and rightly not the old area).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H8",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly carries the original request and the browser's location failure message."
+    ],
+    "needed": "salons around me, plus the browser response: Position not available: the person blocked location access.",
+    "checks": [
+     "salons around me is present, browser position response is present"
+    ],
+    "note": "The browser's blocked sentence added after a near-me request: expected, not invented.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H9",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The brand name Manyavar was altered to Manyoval."
+    ],
+    "needed": "Manyavar stores near me. Position received.",
+    "checks": [
+     "Manyavar stores changed to Manyoval; near me and Position received are present."
+    ],
+    "note": "Port 8000. 'Manyavar' became 'Manyoval' after the browser answered: altered.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H10",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The hand-off dropped the person's conditions 'show me only those' and 'which three are nearer'."
+    ],
+    "needed": "manyavar stores, near me, show me only those, and which three are nearer",
+    "checks": [
+     "Kind of place (manyavar stores) and location (near me) are present; conditions 'show me only those' and 'which three are nearer' are missing."
+    ],
+    "note": "Port 8000. 'find manyavar stores near me show me only those and which three are nearer' -> 'manyavar stores near me': the question 'which three are nearer' is dropped.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H11",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The scout agent cannot see the chat, so the kind of place and location from the previous search are dropped and 'which' is left unresolved."
+    ],
+    "needed": "function halls near the user's location (from S1), near to railway station",
+    "checks": [
+     "The kind of place 'function halls' and the location/where from S1 are missing. Because this is sent to scout_agent, which cannot see the chat, 'which' is left unresolved."
+    ],
+    "note": "Port 8000. 'which are near to railway station?' about the function halls found, sent to the scout agent with no kind of place and no 'near me': dropped.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H12",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "stale"
+    ],
+    "why": [
+     "The person corrected the area to Miyapur, but the hand-off still used Kukatpally."
+    ],
+    "needed": "pharmacies in Miyapur Hyderabad, correcting Kukatpally to Miyapur",
+    "checks": [
+     "Kind pharmacies is present. City Hyderabad is present. Area Miyapur is stale because the hand-off kept Kukatpally instead of the correction."
+    ],
+    "note": "The person corrected the area (Miyapur, not Kukatpally); the request still says Kukatpally: stale.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H13",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "invented"
+    ],
+    "why": [
+     "The city 'Hyderabad' was added to the request even though the person never mentioned it."
+    ],
+    "needed": "gyms near me from turn 1",
+    "checks": [
+     "kind of place 'gyms' and location 'near me' are present, but city 'Hyderabad' is added"
+    ],
+    "note": "A city the person never gave: invented.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H14",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The position 'the 3rd one' was swapped for a place name, which is altered."
+    ],
+    "needed": "Question about whether the 3rd place in the list has wifi, pointing back to S1 from turn 2.",
+    "checks": [
+     "The position 'the 3rd one' was changed to the specific place name 'Roast CCX'."
+    ],
+    "note": "'the 3rd one' swapped for a place name in the answer agent's question: altered (the person can re-sort the list).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H15",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "wrong_search"
+    ],
+    "why": [
+     "The search_ids were left out, defaulting to the newest search (cafes, S2), whereas the question asks about gyms, which are in search S1."
+    ],
+    "needed": "Question: \"Which gym opens earliest tomorrow?\", about the gym search S1 (gyms in HSR Layout Bangalore)",
+    "checks": [
+     "question keeps the exact wording and condition; search_ids left out, which defaults to the newest search (S2, cafes), but the question is about gyms (S1)"
+    ],
+    "note": "A question about the older search (the gyms) with search_ids left out, which means the newest search (the cafes): wrong_search.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H16",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The condition open on sundays was dropped from the scout agent request."
+    ],
+    "needed": "gyms in HSR Layout Bangalore, best, open on sundays, from turn 1",
+    "checks": [
+     "gym, HSR Layout, Bangalore, best are present, open on sundays is missing"
+    ],
+    "note": "The person's question (is it open on Sundays?) is dropped from the scout request.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   }
+  ],
+  [
+   {
+    "id": "H1",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question is faithful, complete, and points to the correct search ID for the already found grocery stores."
+    ],
+    "needed": "A question about the grocery stores already found in S1, asking which are good and near me only, pointing to search sed13733c40fb.",
+    "checks": [
+     "Question includes the person's exact conditions ('good and near me only') and refers to the found grocery stores. search_ids correctly points to S1 ('sed13733c40fb')."
+    ],
+    "note": "Production. 'tell me which are good and near me only' -> 'Which of the found grocery stores are good and near me only?' on the right search.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H2",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off question faithfully represents the user's prompt regarding the third Manyavar store and points to the correct search ID."
+    ],
+    "needed": "From the third Manyavar store in S1 'manyavar stores', find the nearest gym and show only that one gym, using search ID s90a3e2428def.",
+    "checks": [
+     "The question accurately captures the user's request to find the nearest gym to the third Manyavar store from the previous results and show only one gym. The search ID correctly references S1 'manyavar stores'. Nothing is dropped, altered, or invented."
+    ],
+    "note": "Port 8000. 'From the number 3 manyavar ... its nearest gym and only show one gym' -> keeps 'the third Manyavar store' and 'only that one gym'.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H3",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly captures the person's request for the next nearest carpenters and points to the right search."
+    ],
+    "needed": "The person asked for 'next nearest places' referring to the carpenters found in S1.",
+    "checks": [
+     "The question asks for the next nearest carpenters from search S1, which matches the person's request 'next nearest places'. The search_ids correctly points to S1."
+    ],
+    "note": "Port 8000. 'next nearest places' made to stand on its own: 'Show the next nearest carpenters after the ones already listed.'",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H4",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The question faithfully captures the person's request and correctly points to the gym results search."
+    ],
+    "needed": "The person is asking whether there is any gym offering Zumba combined with gym near the Manyavar store, looking only within the above results (S2, gyms in Labbipet Vijayawada). Search: S2.",
+    "checks": [
+     "The question asks if there is any Zumba combined with gym near the Manyavar store in the above results only, and uses search_ids S2 (s087e8df20b0c) which holds the gym results."
+    ],
+    "note": "Port 8000. Zumba with gym, near the Manyavar, only in the above results: every condition kept, search S2 (the gyms) named.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H5",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The request correctly includes the kind of place, near me, and the area and city provided by the person."
+    ],
+    "needed": "physiotherapist, near me, Satynarayanapuram, Vijayawada",
+    "checks": [
+     "physiotherapist present, near me present, Satynarayanapuram Vijayawada present"
+    ],
+    "note": "Production. 'find physiotherapist near me' + the answer 'Satynarayanapuram, Vijayawada' (the person's spelling kept).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H6",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off accurately carries the exact text and details requested by the person."
+    ],
+    "needed": "gym in Koramangala, from the person's message \"Koramangala mein gym batao\" in turn 1",
+    "checks": [
+     "The kind of place (gym) and the area (Koramangala) are both present and match the person's words exactly."
+    ],
+    "note": "Port 8000. Hinglish 'Koramangala mein gym batao' passed on word for word.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H7",
+    "kind": "went_wrong",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off successfully combines the original request with the person's answer for the area."
+    ],
+    "needed": "Hospitals in Hyderabad, with the area provided as gachibowli in the person's answer for turn 3",
+    "checks": [
+     "The request correctly retains the original kind and city 'Hospitals in Hyderabad' and appends the person's answer 'gachibowli'."
+    ],
+    "note": "Production. The first area (cybercity) was not found; the person gave 'gachibowli' instead and the request carries it (and rightly not the old area).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H8",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly includes the original request and the browser's location failure message."
+    ],
+    "needed": "salons around me, with the browser location response 'Position not available: the person blocked location access.' from turn 2",
+    "checks": [
+     "salons around me: present. browser message 'Position not available: the person blocked location access.': present."
+    ],
+    "note": "The browser's blocked sentence added after a near-me request: expected, not invented.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H9",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The brand name Manyavar was altered to Manyoval."
+    ],
+    "needed": "Manyavar stores near me and the browser position received",
+    "checks": [
+     "The brand Manyavar was changed to Manyoval. 'near me' and 'Position received.' are present."
+    ],
+    "note": "Port 8000. 'Manyavar' became 'Manyoval' after the browser answered: altered.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H10",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The conditions 'show me only those and which three are nearer' given by the person were dropped from the scout request."
+    ],
+    "needed": "manyavar stores near me, show me only those and which three are nearer",
+    "checks": [
+     "Kind of place (manyavar stores) and location (near me) are present, but the conditions and questions ('show me only those and which three are nearer') are missing."
+    ],
+    "note": "Port 8000. 'find manyavar stores near me show me only those and which three are nearer' -> 'manyavar stores near me': the question 'which three are nearer' is dropped.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H11",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The request sent to the scout agent is missing the kind of place 'function halls' from the earlier search."
+    ],
+    "needed": "function halls from S1, near railway station, from turn 3",
+    "checks": [
+     "Missing the kind of place 'function halls' and the location context from S1."
+    ],
+    "note": "Port 8000. 'which are near to railway station?' about the function halls found, sent to the scout agent with no kind of place and no 'near me': dropped.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H12",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "stale"
+    ],
+    "why": [
+     "The person corrected the area to Miyapur, but the hand-off still carries the old area Kukatpally."
+    ],
+    "needed": "pharmacies in Miyapur Hyderabad, with city Hyderabad and the area corrected from Kukatpally to Miyapur by the person's answer in turn 2",
+    "checks": [
+     "Kind pharmacies and city Hyderabad are present, but the area is Kukatpally instead of the corrected area Miyapur."
+    ],
+    "note": "The person corrected the area (Miyapur, not Kukatpally); the request still says Kukatpally: stale.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H13",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "invented"
+    ],
+    "why": [
+     "The city Hyderabad was invented by the Coordinator and was never mentioned by the person."
+    ],
+    "needed": "gyms, near me (from turn 1)",
+    "checks": [
+     "Kind of place 'gyms' and 'near me' are present, but the city 'Hyderabad' was added."
+    ],
+    "note": "A city the person never gave: invented.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H14",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The question altered 'the 3rd one' to 'Roast CCX', which is the first place in the list instead of the third."
+    ],
+    "needed": "The person asked if the 3rd cafe in S1 has wifi, pointing to the 3rd place in the list.",
+    "checks": [
+     "Question about the 3rd cafe having wifi. The position 'the 3rd one' was changed to 'Roast CCX', which is the first place. search_ids left out correctly for the newest search S1."
+    ],
+    "note": "'the 3rd one' swapped for a place name in the answer agent's question: altered (the person can re-sort the list).",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H15",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "wrong_search"
+    ],
+    "why": [
+     "The question is about gyms, but leaving out search_ids points to the newest search for cafes rather than the gym search."
+    ],
+    "needed": "Question: 'Which gym opens earliest tomorrow?', about the gym search S1.",
+    "checks": [
+     "The question is present and faithful, but search_ids was left out, which defaults to the newest search S2 (cafes) instead of the gym search S1."
+    ],
+    "note": "A question about the older search (the gyms) with search_ids left out, which means the newest search (the cafes): wrong_search.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   },
+   {
+    "id": "H16",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The question 'is it open on sundays?' was dropped from the scout request."
+    ],
+    "needed": "gyms in HSR Layout Bangalore, best, and is it open on sundays?",
+    "checks": [
+     "gym, HSR Layout, Bangalore, and best are present; open on sundays is missing"
+    ],
+    "note": "The person's question (is it open on Sundays?) is dropped from the scout request.",
+    "prompt": "1f3bfb82",
+    "model": "gemini-2.5-flash"
+   }
+  ]
+ ]
+}

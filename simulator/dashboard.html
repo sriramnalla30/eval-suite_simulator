@@ -17,9 +17,16 @@
   <header class="intro">
     <div class="eyebrow">FAKE USER · REAL APP</div>
     <h1>Test cases</h1>
-    <p>Each case is a fake person who types into the real Scout page, answers its questions, and is checked on what the scout agent decided. Press <b>Run</b> to open the page and watch it the way a real user sees it.</p>
+    <p>Each case is a fake person who types into the real Scout page, answers its questions, and is checked on what the scout agent decided. Press <b>Run</b> to open the page and watch it the way a real user sees it. Coordinator routing cases run in the background instead.</p>
     <div class="status" id="status"><i></i><span>Checking the app under test…</span></div>
   </header>
+  <section id="routing" class="group" aria-labelledby="h-routing"><div class="ghead"><div><h2 id="h-routing">Coordinator routing</h2><p>Search, then recommend. A case passes when the coordinator calls scout_agent, then answer_agent. Cases run here, several at once, and the evals start after each chat.</p></div>
+    <div class="batchbar">
+      <label>At once <select id="parallel"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option><option>12</option></select></label>
+      <label><input type="checkbox" id="with-evals" checked> Run evals after each chat</label>
+      <button type="button" class="runall" id="run-routing" disabled>Run all</button>
+    </div></div>
+    <p class="batchnote" id="batchnote" role="status" aria-live="polite" hidden></p><div class="cards"></div></section>
   <section id="happy" class="group" aria-labelledby="h-happy"><div class="ghead"><div><h2 id="h-happy">Happy flow</h2><p>Business, area and city are all in the first message. the coordinator should not ask anything.</p></div></div><div class="cards"></div></section>
   <section id="ambiguity" class="group" aria-labelledby="h-amb"><div class="ghead"><div><h2 id="h-amb">Ambiguity</h2><p>Something is missing or unclear. The scout agent has to ask, and finish once the fake user answers.</p></div></div><div class="cards"></div></section>
   <section id="edge" class="group" aria-labelledby="h-edge"><div class="ghead"><div><h2 id="h-edge">Edge cases</h2><p>Messy and tricky messages: typos, other languages, long or pasted text, changed minds, half answers, injection and off-topic. Each card says which failure it hunts.</p></div></div><div class="cards"></div></section>

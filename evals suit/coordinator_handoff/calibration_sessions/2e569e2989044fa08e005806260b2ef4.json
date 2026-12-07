@@ -1,0 +1,35 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-01T12:39:06.252Z",
+   "kind": "message",
+   "said": "Koramangala mein gym batao",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Koramangala mein gym batao",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "city"
+      ],
+      "question": "Which city is Koramangala in?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Which city is Koramangala in?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  }
+ ],
+ "searches": {},
+ "environment": "development"
+}

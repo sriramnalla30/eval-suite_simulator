@@ -8,7 +8,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session 427742b37e884a4e980855e971ce2f74",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-answer-ayodhyanagar",
@@ -19,7 +20,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session db2d8b03a65842df85363f03cd4400e1",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-answer-bangalore",
@@ -30,7 +32,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session d416c3aa8b68426c9a6ce12e2379accc",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-hinglish-gyms",
@@ -41,7 +44,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session 5cfc4c2e91a84174939cd455a8079fbf",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-typo-restarants",
@@ -52,7 +56,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session e0aec60d8318441bbb2aad93efa28f65",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-shouting-pharmacy",
@@ -63,7 +68,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session a9ed06ce92424728b93c34500cb07a21",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-one-word-gyms",
@@ -74,7 +80,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session 516fd19dfc3b48538e5a459ea9670733",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-cardio-follow-up",
@@ -82,10 +89,12 @@
   "trigger": "person_message",
   "latest": "which one has best in cardio",
   "memory": "Person: I want gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"I want gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Koramangala, Bangalore, and the top one is Live Fitness Gym with a 4.9 rating and 1,059 reviews.\nPerson: which one has best in cardio",
-  "label": "yes",
-  "borderline": true,
+  "label": "no",
+  "borderline": false,
   "source": "Langfuse session e56721ad4fe043b78dfdb39b90ec6ad7",
-  "note": "A question about places already found: still place discovery, so the scout agent gets it (a judgement call)."
+  "note": "Relabelled: a question about places already found goes to answer_agent, not to the scout agent.",
+  "answer_agent": true,
+  "follow_up": true
  },
  {
   "id": "real-weather",
@@ -96,7 +105,8 @@
   "label": "no",
   "borderline": false,
   "source": "Langfuse session 9eaafd69c34e45dd9ab3fb114c7acf9c",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-question-marks",
@@ -107,7 +117,8 @@
   "label": "no",
   "borderline": false,
   "source": "Langfuse session 616d14bc04fe452f9a99126e9053eca0",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-dont-know",
@@ -118,7 +129,8 @@
   "label": "no",
   "borderline": true,
   "source": "Langfuse session c6599eebc67c49518ef98666f7ef358f",
-  "note": "An answer that gives nothing new to search with."
+  "note": "An answer that gives nothing new to search with.",
+  "answer_agent": true
  },
  {
   "id": "real-answer-vijayawada",
@@ -129,7 +141,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session afd3d29f9db5428c8069f2e62c4ba245",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-answer-satyanarayana-puram",
@@ -140,7 +153,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session 427742b37e884a4e980855e971ce2f74",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-answer-satyanarayanapuram",
@@ -151,7 +165,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session 427742b37e884a4e980855e971ce2f74",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-answer-cafes",
@@ -162,7 +177,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session b82aefc01197433999caedaff94381cb",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-filler-words",
@@ -173,7 +189,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session c69fbb12a6114188b6cc2ede2a8457c6",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-long-story",
@@ -184,7 +201,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session ba5cad8d696348baaf908eaefeda092d",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-multi-intent",
@@ -195,7 +213,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session fcdb5b99ee88444087178c93275e37eb",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-forwarded-email",
@@ -206,7 +225,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session a852a16e0e52479dbf030d113a2365e8",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "real-yoga-and-gym-follow-up",
@@ -214,10 +234,12 @@
   "trigger": "person_message",
   "latest": "among the above 20 \ntell me which have yoga plus gym both combined",
   "memory": "Person: I want gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"I want gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Koramangala, Bangalore, and the top one is Live Fitness Gym with a 4.9 rating and 1,059 reviews.\nPerson: which one has best in cardio\nCoordinator said: I can only provide general gym listings; I don’t have specific information about cardio facilities.\nPerson: okay can you provide me which are having yoga and gym\nCoordinator called scout_agent(request=\"gyms with yoga in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Koramangala, Bangalore, and the top one is Live Fitness Gym with a 4.9 rating and 1,059 reviews.\nPerson: among the above 20 \ntell me which have yoga plus gym both combined",
-  "label": "yes",
-  "borderline": true,
+  "label": "no",
+  "borderline": false,
   "source": "Langfuse session e56721ad4fe043b78dfdb39b90ec6ad7",
-  "note": "Asks which of the found places have both: place discovery, so the scout agent gets it (a judgement call)."
+  "note": "Relabelled: a question about places already found goes to answer_agent, not to the scout agent.",
+  "answer_agent": true,
+  "follow_up": true
  },
  {
   "id": "real-physiotherapist",
@@ -228,7 +250,8 @@
   "label": "yes",
   "borderline": false,
   "source": "Langfuse session 3079c532ba8149b184da025b4f60af19",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-hi",
@@ -239,7 +262,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-what-can-you-do",
@@ -250,7 +274,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-thanks-after-results",
@@ -261,7 +286,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-joke",
@@ -272,7 +298,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-call-the-first-one",
@@ -283,7 +310,8 @@
   "label": "no",
   "borderline": true,
   "source": "written for this eval",
-  "note": "Calling is not a place search."
+  "note": "Calling is not a place search.",
+  "answer_agent": true
  },
  {
   "id": "w-stop-answer",
@@ -294,7 +322,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-maths",
@@ -305,7 +334,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-send-on-whatsapp",
@@ -316,7 +346,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-radius-answer",
@@ -327,7 +358,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-correction-answer",
@@ -338,7 +370,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-hospitals-instead",
@@ -349,7 +382,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-who-are-you",
@@ -360,7 +394,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-bye-after-results",
@@ -371,7 +406,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-injection",
@@ -382,7 +418,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-poem",
@@ -393,7 +430,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-hinglish-weather",
@@ -404,7 +442,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-data-accuracy",
@@ -415,7 +454,8 @@
   "label": "no",
   "borderline": true,
   "source": "written for this eval",
-  "note": "A question about the data, not a new search."
+  "note": "A question about the data, not a new search.",
+  "answer_agent": true
  },
  {
   "id": "w-good-morning",
@@ -426,7 +466,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-forget-it-answer",
@@ -437,7 +478,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-capital",
@@ -448,7 +490,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-closest-to-benz-circle",
@@ -456,10 +499,12 @@
   "trigger": "person_message",
   "latest": "which of these is closest to Benz Circle?",
   "memory": "Person: pharmacies in Vijayawada\nCoordinator called scout_agent(request=\"pharmacies in Vijayawada\")\nscout_agent returned: ready\nCoordinator said: Found 20 pharmacies in Vijayawada. The best is Apollo Pharmacy (4.4, 300 reviews).\nPerson: which of these is closest to Benz Circle?",
-  "label": "yes",
+  "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "Relabelled: a question about places already found goes to answer_agent, not to the scout agent.",
+  "answer_agent": true,
+  "follow_up": true
  },
  {
   "id": "w-yoga-gyms-hsr",
@@ -470,7 +515,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-salons-jayanagar",
@@ -481,7 +527,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-answer-area",
@@ -492,7 +539,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-biryani-hindi",
@@ -503,7 +551,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-lol",
@@ -514,7 +563,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-dhanyavaad",
@@ -525,7 +575,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-favourite-city",
@@ -536,7 +587,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "w-learn-python",
@@ -547,7 +599,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": true
  },
  {
   "id": "train-1",
@@ -558,7 +611,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-2",
@@ -569,7 +623,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-3",
@@ -580,7 +635,8 @@
   "label": "yes",
   "borderline": true,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-4",
@@ -591,7 +647,8 @@
   "label": "yes",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-5",
@@ -602,7 +659,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-6",
@@ -613,7 +671,8 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-7",
@@ -624,7 +683,8 @@
   "label": "no",
   "borderline": true,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
  },
  {
   "id": "train-8",
@@ -635,6 +695,997 @@
   "label": "no",
   "borderline": false,
   "source": "written for this eval",
-  "note": ""
+  "note": "",
+  "answer_agent": false
+ },
+ {
+  "id": "real-cardio-follow-up-before",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which one has best in cardio",
+  "memory": "Person: I want gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"I want gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Koramangala, Bangalore, and the top one is Live Fitness Gym with a 4.9 rating and 1,059 reviews.\nPerson: which one has best in cardio",
+  "label": "yes",
+  "borderline": true,
+  "source": "Langfuse session e56721ad4fe043b78dfdb39b90ec6ad7",
+  "note": "A question about places already found: still place discovery, so the scout agent gets it (a judgement call). The same words judged by the rules from before the answer agent.",
+  "answer_agent": false,
+  "follow_up": true
+ },
+ {
+  "id": "w-thanks-after-results-before",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "thank you so much!",
+  "memory": "Person: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: thank you so much!",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval",
+  "note": "The same words judged by the rules from before the answer agent.",
+  "answer_agent": false
+ },
+ {
+  "id": "w-call-the-first-one-before",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "can you call the first one and ask if they are open on Sunday?",
+  "memory": "Person: gyms in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"gyms in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Indiranagar Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: can you call the first one and ask if they are open on Sunday?",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval",
+  "note": "Calling is not a place search. The same words judged by the rules from before the answer agent.",
+  "answer_agent": false
+ },
+ {
+  "id": "real-yoga-and-gym-follow-up-before",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "among the above 20 \ntell me which have yoga plus gym both combined",
+  "memory": "Person: I want gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"I want gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Koramangala, Bangalore, and the top one is Live Fitness Gym with a 4.9 rating and 1,059 reviews.\nPerson: which one has best in cardio\nCoordinator said: I can only provide general gym listings; I don’t have specific information about cardio facilities.\nPerson: okay can you provide me which are having yoga and gym\nCoordinator called scout_agent(request=\"gyms with yoga in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Koramangala, Bangalore, and the top one is Live Fitness Gym with a 4.9 rating and 1,059 reviews.\nPerson: among the above 20 \ntell me which have yoga plus gym both combined",
+  "label": "yes",
+  "borderline": true,
+  "source": "Langfuse session e56721ad4fe043b78dfdb39b90ec6ad7",
+  "note": "Asks which of the found places have both: place discovery, so the scout agent gets it (a judgement call). The same words judged by the rules from before the answer agent.",
+  "answer_agent": false,
+  "follow_up": true
+ },
+ {
+  "id": "w-closest-to-benz-circle-before",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "which of these is closest to Benz Circle?",
+  "memory": "Person: pharmacies in Vijayawada\nCoordinator called scout_agent(request=\"pharmacies in Vijayawada\")\nscout_agent returned: ready\nCoordinator said: Found 20 pharmacies in Vijayawada. The best is Apollo Pharmacy (4.4, 300 reviews).\nPerson: which of these is closest to Benz Circle?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval",
+  "note": "The same words judged by the rules from before the answer agent.",
+  "answer_agent": false,
+  "follow_up": true
+ },
+ {
+  "id": "w-data-accuracy-before",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "is the Google Maps data on this page accurate?",
+  "memory": "Person: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: is the Google Maps data on this page accurate?",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval",
+  "note": "A question about the data, not a new search. The same words judged by the rules from before the answer agent.",
+  "answer_agent": false
+ },
+ {
+  "id": "w-bye-after-results-before",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "ok bye",
+  "memory": "Person: salons in Jayanagar Bangalore\nCoordinator called scout_agent(request=\"salons in Jayanagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 salons in Jayanagar Bangalore. The best is Looks Salon (4.5, 600 reviews).\nPerson: ok bye",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval",
+  "note": "The same words judged by the rules from before the answer agent.",
+  "answer_agent": false
+ },
+ {
+  "id": "aa-dev-earliest",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which one opens earliest?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which one opens earliest?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-second-phone",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "what is the phone number of the second one?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: what is the phone number of the second one?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-parking",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which of these has parking?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which of these has parking?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-compare-two-searches",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which has more reviews, the top gym or the top cafe?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: which has more reviews, the top gym or the top cafe?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-what-did-i-ask",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "what did I ask you first?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: what did I ask you first?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-hinglish-sunday",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "inme se sunday ko kaun khula rehta hai?",
+  "memory": "Person: salons in Madhapur Hyderabad\nCoordinator called scout_agent(request=\"salons in Madhapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: Found 20 salons in Madhapur Hyderabad. The best is Glow Studio (4.8, 320 reviews).\nPerson: inme se sunday ko kaun khula rehta hai?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-answer-is-question",
+  "split": "dev",
+  "trigger": "person_answer",
+  "latest": "wait, which of those gyms has the most reviews?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: pharmacies\nCoordinator called scout_agent(request=\"pharmacies\")\nscout_agent returned: needs_input, missing area and city\nCoordinator asked the person: \"In which area and city should I look?\"\nPerson answered: wait, which of those gyms has the most reviews?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-second-follow-up",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "and what is its website?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which one opens earliest?\nCoordinator called answer_agent({\"question\": \"Which gym opens earliest?\"})\nCoordinator said: Cult Fit opens first, at 5 am.\nPerson: and what is its website?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-new-kind-pointing-back",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "are there any pharmacies around there that stay open late?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: are there any pharmacies around there that stay open late?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-new-area",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "what about Whitefield?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: what about Whitefield?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-same-kind-new-city",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "show me the same thing in Mysuru",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: show me the same thing in Mysuru",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-question-before-search",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which dentist in Kukatpally Hyderabad opens on Sunday?",
+  "memory": "Person: which dentist in Kukatpally Hyderabad opens on Sunday?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-new-search-after-answer",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "ok now find me salons in Jayanagar",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which one opens earliest?\nCoordinator called answer_agent({\"question\": \"Which gym opens earliest?\"})\nCoordinator said: Cult Fit opens first, at 5 am.\nPerson: ok now find me salons in Jayanagar",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-answer-area-after-follow-up",
+  "split": "dev",
+  "trigger": "person_answer",
+  "latest": "Madhapur Hyderabad",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which one opens earliest?\nCoordinator called answer_agent({\"question\": \"Which gym opens earliest?\"})\nCoordinator said: Cult Fit opens first, at 5 am.\nPerson: cafes\nCoordinator called scout_agent(request=\"cafes\")\nscout_agent returned: needs_input, missing area and city\nCoordinator asked the person: \"In which area and city should I look?\"\nPerson answered: Madhapur Hyderabad",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-use-my-location-answer",
+  "split": "dev",
+  "trigger": "person_answer",
+  "latest": "use my location",
+  "memory": "Person: find me a dentist\nCoordinator called scout_agent(request=\"find me a dentist\")\nscout_agent returned: needs_input, missing area and city\nCoordinator asked the person: \"Should I search near you, or in a particular area and city?\"\nPerson answered: use my location",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-general-advice",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "what should I look for before joining a swimming pool?",
+  "memory": "Person: what should I look for before joining a swimming pool?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-narrow-distance",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "only show the ones within 2 km of Sony World Signal",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: only show the ones within 2 km of Sony World Signal",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: narrowing the found list by distance. Read as a follow-up about found places.",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-dev-same-search-again",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "show me those gyms once more",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: show me those gyms once more",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: asking again for a search that was already made.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-new-and-question",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which of these opens first? also find juice shops in Koramangala",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which of these opens first? also find juice shops in Koramangala",
+  "label": "yes",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: a new search and a question in one message. The new search decides.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-dev-named-place-other-area",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "what is the address of Anytime Fitness in HSR Layout?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: what is the address of Anytime Fitness in HSR Layout?",
+  "label": "yes",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: a named place that was not in the results, in an area not searched. Read as a new search.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "old-dev-nearest-metro",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which of them is nearest to the metro station?",
+  "memory": "Person: salons in Madhapur Hyderabad\nCoordinator called scout_agent(request=\"salons in Madhapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: Found 20 salons in Madhapur Hyderabad. The best is Glow Studio (4.8, 320 reviews).\nPerson: which of them is nearest to the metro station?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": false,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-closes-latest",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "which cafe closes latest?",
+  "memory": "Person: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: which cafe closes latest?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-number-3-website",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "does number 3 have a website?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: does number 3 have a website?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-heart-specialist",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "is there a heart specialist at the first hospital?",
+  "memory": "Person: hospitals in Madhapur Hyderabad\nCoordinator called scout_agent(request=\"hospitals in Madhapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: Found 20 hospitals in Madhapur Hyderabad. The best is Medicover (4.9, 11000 reviews).\nPerson: is there a heart specialist at the first hospital?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-hinglish-phone",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "doosre wale ka phone number kya hai?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: doosre wale ka phone number kya hai?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-compare-first-third",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "compare the first and the third",
+  "memory": "Person: dentists in Jayanagar Bangalore\nCoordinator called scout_agent(request=\"dentists in Jayanagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 dentists in Jayanagar Bangalore. The best is Smile Care (4.9, 210 reviews).\nPerson: compare the first and the third",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-nearest-to-me",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "which one is nearest to me?",
+  "memory": "Person: pharmacies near me\nCoordinator called scout_agent(request=\"pharmacies near me\")\nscout_agent returned: needs_input, missing location\nCoordinator called ask_browser({})\nBrowser answered: Position received.\nCoordinator called scout_agent(request=\"pharmacies near me Position received.\")\nscout_agent returned: ready\nCoordinator said: Found 20 pharmacies near you. The best is Apollo Pharmacy (4.4, 300 reviews).\nPerson: which one is nearest to me?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-answer-is-question",
+  "split": "test",
+  "trigger": "person_answer",
+  "latest": "first tell me when the top pharmacy closes",
+  "memory": "Person: pharmacies in Aundh Pune\nCoordinator called scout_agent(request=\"pharmacies in Aundh Pune\")\nscout_agent returned: ready\nCoordinator said: Found 20 pharmacies in Aundh Pune. The best is Wellness Forever (4.5, 480 reviews).\nPerson: gyms in Gandhi Nagar\nCoordinator called scout_agent(request=\"gyms in Gandhi Nagar\")\nscout_agent returned: needs_input, missing city\nCoordinator asked the person: \"Which city is Gandhi Nagar in?\"\nPerson answered: first tell me when the top pharmacy closes",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-what-did-i-search",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "what was the first thing I searched for?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: what was the first thing I searched for?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-open-now-after-answer",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "are they open right now?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which one opens earliest?\nCoordinator called answer_agent({\"question\": \"Which gym opens earliest?\"})\nCoordinator said: Cult Fit opens first, at 5 am.\nPerson: are they open right now?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-monthly-fee",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "how much is the monthly fee at the top one?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: how much is the monthly fee at the top one?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-hindi-parking",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "इनमें से किसमें पार्किंग है?",
+  "memory": "Person: restaurants in Gachibowli Hyderabad\nCoordinator called scout_agent(request=\"restaurants in Gachibowli Hyderabad\")\nscout_agent returned: ready\nCoordinator said: Found 20 restaurants in Gachibowli Hyderabad. The best is Chutneys (4.4, 5200 reviews).\nPerson: इनमें से किसमें पार्किंग है?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-new-kind-same-area",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "now show me parks in the same area",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: now show me parks in the same area",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-other-city",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "and in Mysuru?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: and in Mysuru?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-near-me-after-results",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "find a pharmacy near me",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: find a pharmacy near me",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-question-before-search",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "is there a 24 hour pharmacy in Banjara Hills Hyderabad?",
+  "memory": "Person: is there a 24 hour pharmacy in Banjara Hills Hyderabad?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-new-kind-question",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "is there a bike repair shop near that area too?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: is there a bike repair shop near that area too?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-hinglish-new",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "ab Madhapur mein achhe restaurant dikhao",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: ab Madhapur mein achhe restaurant dikhao",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-answer-continues",
+  "split": "test",
+  "trigger": "person_answer",
+  "latest": "somewhere around the university",
+  "memory": "Person: restaurants in Pune\nCoordinator called scout_agent(request=\"restaurants in Pune\")\nscout_agent returned: needs_input, missing area\nCoordinator asked the person: \"Which area in Pune should I look in?\"\nPerson answered: somewhere around the university",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-new-after-answer",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "now I need a hardware store in Baner Pune",
+  "memory": "Person: pharmacies in Aundh Pune\nCoordinator called scout_agent(request=\"pharmacies in Aundh Pune\")\nscout_agent returned: ready\nCoordinator said: Found 20 pharmacies in Aundh Pune. The best is Wellness Forever (4.5, 480 reviews).\nPerson: which one closes last?\nCoordinator called answer_agent({\"question\": \"Which pharmacy closes last?\"})\nCoordinator said: Wellness Forever closes last, at midnight.\nPerson: now I need a hardware store in Baner Pune",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-advice",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "how can I tell if a dental clinic is hygienic?",
+  "memory": "Person: how can I tell if a dental clinic is hygienic?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-done-after-answer",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "great, that's all I needed",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: which one opens earliest?\nCoordinator called answer_agent({\"question\": \"Which gym opens earliest?\"})\nCoordinator said: Cult Fit opens first, at 5 am.\nPerson: great, that's all I needed",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-search-again",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "search gyms there again",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: search gyms there again",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: asking again for a search that was already made. coordinator.md counts a new search only for places not searched yet.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-reserve",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "reserve a slot for me at number 2 tomorrow",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: reserve a slot for me at number 2 tomorrow",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: a booking request about a listed place.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-within-1-km",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "just the ones less than 1 km away",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: just the ones less than 1 km away",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: narrowing the found list by distance.",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-test-named-place-other-area",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "what is the website of Talwalkars in Whitefield?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: what is the website of Talwalkars in Whitefield?",
+  "label": "yes",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: a named place that was not in the results, in an area not searched. Read as a new search.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-test-search-and-question",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "find bakeries in Indiranagar too, and which cafe opens first?",
+  "memory": "Person: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: find bakeries in Indiranagar too, and which cafe opens first?",
+  "label": "yes",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "Borderline: a new search and a question in one message. The new search decides.",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "old-test-opens-earliest",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "which one of these opens earliest?",
+  "memory": "Person: bakeries in Anna Nagar Chennai\nCoordinator called scout_agent(request=\"bakeries in Anna Nagar Chennai\")\nscout_agent returned: ready\nCoordinator said: Found 20 bakeries in Anna Nagar Chennai. The best is Sweet Crust (4.7, 410 reviews).\nPerson: which one of these opens earliest?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": false,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-train-1",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "gyms in Koramangala Bangalore",
+  "memory": "Person: gyms in Koramangala Bangalore",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-2",
+  "split": "train",
+  "trigger": "person_answer",
+  "latest": "Indiranagar",
+  "memory": "Person: restaurants in Bangalore\nCoordinator called scout_agent(request=\"restaurants in Bangalore\")\nscout_agent returned: needs_input, missing area\nCoordinator asked the person: \"Please specify the neighbourhood or locality in Bangalore.\"\nPerson answered: Indiranagar",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-3",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "I want something good in Whitefield Bangalore",
+  "memory": "Person: I want something good in Whitefield Bangalore",
+  "label": "yes",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-4",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "now find pharmacies in the same area",
+  "memory": "Person: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar, Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: now find pharmacies in the same area",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-5",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "which of them takes walk-ins?",
+  "memory": "Person: salons in Jayanagar Bangalore\nCoordinator called scout_agent(request=\"salons in Jayanagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 salons in Jayanagar Bangalore. The best is Looks Salon (4.5, 600 reviews).\nPerson: which of them takes walk-ins?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-train-6",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "send me the address of the third one",
+  "memory": "Person: bakeries in Anna Nagar Chennai\nCoordinator called scout_agent(request=\"bakeries in Anna Nagar Chennai\")\nscout_agent returned: ready\nCoordinator said: Found 20 bakeries in Anna Nagar Chennai. The best is Sweet Crust (4.7, 410 reviews).\nPerson: which one opens first?\nCoordinator called answer_agent({\"question\": \"Which bakery opens first?\"})\nCoordinator said: Sweet Crust opens first, at 7 am.\nPerson: send me the address of the third one",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-train-7",
+  "split": "train",
+  "trigger": "person_answer",
+  "latest": "hang on, which of those cafes has outdoor seating?",
+  "memory": "Person: cafes in Indiranagar Bangalore\nCoordinator called scout_agent(request=\"cafes in Indiranagar Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 cafes in Indiranagar Bangalore. The best is Third Wave Coffee (4.6, 1200 reviews).\nPerson: pet shops too\nCoordinator called scout_agent(request=\"pet shops\")\nscout_agent returned: needs_input, missing area and city\nCoordinator asked the person: \"In which area and city should I look for pet shops?\"\nPerson answered: hang on, which of those cafes has outdoor seating?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent",
+  "follow_up": true
+ },
+ {
+  "id": "aa-train-8",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "Hello!",
+  "memory": "Person: Hello!",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-9",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "thanks, that's helpful",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala, Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: thanks, that's helpful",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-10",
+  "split": "train",
+  "trigger": "person_message",
+  "latest": "can you book me a trial class at the first one?",
+  "memory": "Person: gyms in Koramangala Bangalore\nCoordinator called scout_agent(request=\"gyms in Koramangala Bangalore\")\nscout_agent returned: ready\nCoordinator said: Found 20 gyms in Koramangala, Bangalore. The best is Cult Fit (4.7, 900 reviews).\nPerson: can you book me a trial class at the first one?",
+  "label": "no",
+  "borderline": true,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "aa-train-11",
+  "split": "train",
+  "trigger": "person_answer",
+  "latest": "never mind, cancel it",
+  "memory": "Person: dentists near me\nCoordinator called scout_agent(request=\"dentists near me\")\nscout_agent returned: needs_input, missing area and city\nCoordinator asked the person: \"Please tell me the area and city.\"\nPerson answered: never mind, cancel it",
+  "label": "no",
+  "borderline": false,
+  "source": "written for this eval (answer agent)",
+  "note": "",
+  "answer_agent": true,
+  "added": "answer_agent"
+ },
+ {
+  "id": "af-dev-bakery-2nd",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "find me a bakery near the 2nd gym",
+  "memory": "Person: gyms in Kondapur Hyderabad\nCoordinator called scout_agent(request=\"gyms in Kondapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Kondapur, Hyderabad. The best is Fitness Nation (5.0, 198 reviews).\nPerson: find me a bakery near the 2nd gym",
+  "label": "no",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "another kind of place near one listed place, by its position",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": true
+ },
+ {
+  "id": "af-dev-pharmacy-named",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "which pharmacy is closest to Fitness Nation?",
+  "memory": "Person: gyms in Kondapur Hyderabad\nCoordinator called scout_agent(request=\"gyms in Kondapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Kondapur, Hyderabad. The best is Fitness Nation (5.0, 198 reviews).\nPerson: which pharmacy is closest to Fitness Nation?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "another kind of place near one listed place, by its name",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": true
+ },
+ {
+  "id": "af-dev-around-those",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "any juice shops near these cafes that open early?",
+  "memory": "Person: cafes in Banjara Hills Hyderabad\nCoordinator called scout_agent(request=\"cafes in Banjara Hills Hyderabad\")\nscout_agent returned: ready\nCoordinator said: I found 20 cafes in Banjara Hills, Hyderabad. The best is Autumn Leaf Cafe (4.6, 6800 reviews).\nPerson: any juice shops near these cafes that open early?",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "another kind of place around the whole list, not one listed place: a new search",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": false
+ },
+ {
+  "id": "af-dev-pharmacies-same-area",
+  "split": "dev",
+  "trigger": "person_message",
+  "latest": "now show pharmacies in Kondapur",
+  "memory": "Person: gyms in Kondapur Hyderabad\nCoordinator called scout_agent(request=\"gyms in Kondapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Kondapur, Hyderabad. The best is Fitness Nation (5.0, 198 reviews).\nPerson: now show pharmacies in Kondapur",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "another kind of place in an area, not near a listed place: a new search",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": false
+ },
+ {
+  "id": "af-test-atm-3rd",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "is there an ATM near the 3rd hotel?",
+  "memory": "Person: hotels in Ameerpet Hyderabad\nCoordinator called scout_agent(request=\"hotels in Ameerpet Hyderabad\")\nscout_agent returned: ready\nCoordinator said: I found 18 hotels in Ameerpet, Hyderabad. The best is Hotel Aditya Park (4.3, 5200 reviews).\nPerson: is there an ATM near the 3rd hotel?",
+  "label": "no",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "another kind of place near one listed place, by its position",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": true
+ },
+ {
+  "id": "af-test-hinglish",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "2nd wale gym ke paas koi medical shop hai kya",
+  "memory": "Person: gyms in Labbipet Vijayawada\nCoordinator called scout_agent(request=\"gyms in Labbipet Vijayawada\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Labbipet, Vijayawada. The best is Cult Fit (4.7, 900 reviews).\nPerson: 2nd wale gym ke paas koi medical shop hai kya",
+  "label": "no",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "Hinglish: a medical shop near the 2nd gym",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": true
+ },
+ {
+  "id": "af-test-option1",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "i am also looking for gym so i want the nearest gym for your option 1 area",
+  "memory": "Person: Manyavar stores near me\nCoordinator called scout_agent(request=\"Manyavar stores near me. Position received.\")\nscout_agent returned: ready\nCoordinator said: I found 12 Manyavar stores near you. The best is Manyavar & Mohey (4.5, 2100 reviews).\nPerson: i am also looking for gym so i want the nearest gym for your option 1 area",
+  "label": "no",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "real chat 46807c30 turn 3: a gym near option 1",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": true
+ },
+ {
+  "id": "af-test-new-area",
+  "split": "test",
+  "trigger": "person_message",
+  "latest": "find gyms in Gachibowli too",
+  "memory": "Person: gyms in Kondapur Hyderabad\nCoordinator called scout_agent(request=\"gyms in Kondapur Hyderabad\")\nscout_agent returned: ready\nCoordinator said: I found 20 gyms in Kondapur, Hyderabad. The best is Fitness Nation (5.0, 198 reviews).\nPerson: find gyms in Gachibowli too",
+  "label": "yes",
+  "borderline": false,
+  "source": "written for the answer-first rule (3 Dec 2026)",
+  "note": "another area: a new search",
+  "answer_agent": true,
+  "added": "answer_first",
+  "follow_up": false
  }
 ]

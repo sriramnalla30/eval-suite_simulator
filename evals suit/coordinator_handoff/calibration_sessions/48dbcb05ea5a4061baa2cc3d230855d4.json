@@ -1,0 +1,71 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-01T12:39:28.374Z",
+   "kind": "message",
+   "said": "gyms in Koramangala Bangalore",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "gyms in Koramangala Bangalore",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "sd465035e1406",
+      "query": "gyms in Koramangala Bangalore",
+      "area": "Koramangala",
+      "city": "Bangalore",
+      "count": 20,
+      "device": false
+     }
+    }
+   ],
+   "reply": "I found 20 gyms in Koramangala, Bangalore. The top one is Live Fitness Gym with a 4.9 rating from 1,064 reviews.",
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-12-01T12:40:07.348Z",
+   "kind": "message",
+   "said": "which is open now?",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "answer_agent",
+     "question": "Which gym is open now?",
+     "search_ids": [
+      "sd465035e1406"
+     ],
+     "relay": null,
+     "result": {
+      "status": "answered",
+      "answer": "All 20 gyms in the results are marked “Open now”. Here are five of them:\n\n#1 Live Fitness Gym – now open, closes 11 pm, phone 09738817224  \n#2 Health & Fitness GYM – now open, closes 11 pm, phone 08618830948  \n#8 Zest Fitness Studio – now open, closes 11:30 pm, phone 09019522282  \n#9 ICONIC FITNESS KORAMANGALA 1st BLOCK – now open, closes 12 am, phone 07026276888  \n#12 Anytime Fitness – open 24 hours, phone 06206499800",
+      "search_again": null
+     }
+    }
+   ],
+   "reply": "All 20 gyms in the results are marked “Open now”. Here are five of them:\n\n#1 Live Fitness Gym – now open, closes 11 pm, phone 09738817224  \n#2 Health & Fitness GYM – now open, closes 11 pm, phone 08618830948  \n#8 Zest Fitness Studio – now open, closes 11:30 pm, phone 09019522282  \n#9 ICONIC FITNESS KORAMANGALA 1st BLOCK – now open, closes 12 am, phone 07026276888  \n#12 Anytime Fitness – open 24 hours, phone 06206499800",
+   "error": null
+  }
+ ],
+ "searches": {
+  "sd465035e1406": {
+   "id": "sd465035e1406",
+   "label": "S1",
+   "query": "gyms in Koramangala Bangalore",
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "count": 20,
+   "device": false,
+   "turn": 1,
+   "step": 0
+  }
+ },
+ "environment": "development"
+}

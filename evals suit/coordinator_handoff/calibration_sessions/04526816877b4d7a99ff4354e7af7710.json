@@ -1,0 +1,93 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-11-24T14:37:34.233Z",
+   "kind": "message",
+   "said": "Find cafes in Indiranagar",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Find cafes in Indiranagar",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "city"
+      ],
+      "question": "Which city is Indiranagar in?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Which city is Indiranagar in?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-11-24T14:37:50.841Z",
+   "kind": "answer",
+   "said": "Bangalore",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Find cafes in Indiranagar. Answer: Bangalore",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area"
+      ],
+      "question": "Could you provide a different spelling of the area or a nearby landmark?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Could you provide a different spelling of the area or a nearby landmark?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 3,
+   "time": "2026-11-24T14:39:01.725Z",
+   "kind": "answer",
+   "said": "Indiranagar  Bengaluru",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "Find cafes in Indiranagar. Answer: Bangalore. Additional info: Indiranagar Bengaluru",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area"
+      ],
+      "question": "Could you provide a different spelling of the area or a nearby landmark?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Could you provide a different spelling of the area or a nearby landmark?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  }
+ ],
+ "searches": {},
+ "environment": "production"
+}

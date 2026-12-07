@@ -1,0 +1,62 @@
+[
+ {
+  "call_id": "afe001e2798a933d",
+  "session_id": "217a15ff6c6a4c11b8669e81ea7c7d0e",
+  "time": "2026-11-27T06:00:46.316Z",
+  "request_no": 1,
+  "tries": 1,
+  "report": {
+   "status": "needs_input",
+   "business_type": "malls markets",
+   "missing": [
+    "location"
+   ]
+  },
+  "asked_browser": true,
+  "did": "Asked the person's browser for their position",
+  "verdict": "pass",
+  "failure_type": "none",
+  "why": "The scout agent asked for the location and the coordinator asked the browser.",
+  "memory": "Person: find malls markets near me\nCoordinator called scout_agent(request=\"find malls markets near me\")\nscout_agent returned: needs_input, missing location"
+ },
+ {
+  "call_id": "22b912be05452cc2",
+  "session_id": "d2949198bb964122bd93a9b9dc5c5c46",
+  "time": "2026-12-01T12:37:35.308Z",
+  "request_no": 1,
+  "tries": 1,
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "missing": [
+    "location"
+   ]
+  },
+  "asked_browser": true,
+  "did": "Asked the person's browser for their position",
+  "verdict": "pass",
+  "failure_type": "none",
+  "why": "The scout agent asked for the location and the coordinator asked the browser.",
+  "memory": "Person: gyms near me\nCoordinator called scout_agent(request=\"gyms near me\")\nscout_agent returned: needs_input, missing location"
+ },
+ {
+  "call_id": "c16b3c3d50054e51",
+  "session_id": "7985f3906c6d40cb862df83c19652a3e",
+  "time": "2026-12-01T12:38:32.667Z",
+  "request_no": 1,
+  "tries": 1,
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "missing": [
+    "location"
+   ]
+  },
+  "asked_browser": true,
+  "did": "Asked the person's browser for their position",
+  "verdict": "pass",
+  "failure_type": "none",
+  "why": "The scout agent asked for the location and the coordinator asked the browser.",
+  "memory": "Person: gyms near me\nCoordinator called scout_agent(request=\"gyms near me\")\nscout_agent returned: needs_input, missing location"
+ }
+]

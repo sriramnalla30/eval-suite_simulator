@@ -3,6 +3,8 @@
 reference = business_type / area / city, read by an LLM from the coordinator's saved conversation up to the scout agent's FIRST call of the session (see prompts/scout-fields-extract.md)
 report    = the scout agent's report for that call (only its business_type, area and city are looked at: this eval stops before the map lookup)
 
+NA      (does not apply) near me: the report asks for the device location ("location" in missing) or uses it (use_device_location). The place
+        comes from the device, so there are no stated details to check. Whether going that way was right is Eval 5's check.
 PASS    all three details match.   FAIL   at least one detail does not match.
 UNKNOWN nothing could be compared (no report, scout failed, the extractor or the matcher did not answer) and no detail failed.
 A detail matches when both are empty, or both have a value and match.py says they are the same thing.
@@ -16,8 +18,16 @@ def _empty(value):
     return value in EMPTY or not str(value).strip()
 
 
+def near_me(report):
+    """The scout agent took the near-me path: it asked for the device location, or it is using it."""
+    return isinstance(report, dict) and ('location' in (report.get('missing') or []) or bool(report.get('use_device_location')))
+
+
 def compare(reference, report, same):
     """same(field, a, b) -> (True | False | None, how). Returns verdict, failures, notes, per-field status and how each match was decided."""
+    if near_me(report):
+        return {'verdict': 'na', 'failures': [], 'fields': {}, 'matched_by': {},
+                'notes': ["near-me request: the scout agent went for the person's device location, so there are no stated details to check"]}
     if not isinstance(report, dict):
         return {'verdict': 'unknown', 'failures': ['no_report'], 'notes': ['the scout agent returned no report'], 'fields': {}, 'matched_by': {}}
     if not isinstance(reference, dict):

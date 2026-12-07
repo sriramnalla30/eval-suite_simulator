@@ -19,7 +19,7 @@ function report(d) {
   rows.push(['Found', found.length ? found.join(' · ') : 'nothing yet']);
   if (d.missing && d.missing.length) rows.push(['Missing', d.missing.join(', '), 'miss']);
   if (d.question) rows.push(['Question', d.question]);
-  if (d.args) rows.push(['Search', `${d.args.query}  (lat ${d.args.lat}, lng ${d.args.lng})`]);
+  if (d.args) rows.push(['Search', d.use_device_location || d.args.pin === 'device' ? `${d.args.query}  (around the person's own position, which is never shown)` : `${d.args.query}  (lat ${d.args.lat}, lng ${d.args.lng})`]);
   if (d.problem) rows.push(['Problem', d.problem]);
   return rows;
 }
@@ -36,12 +36,15 @@ function build(log) {
     if (ev.type === 'thought') add(COORD, COORD, 'says before acting', [['Says', ev.text]]);
     else if (ev.type === 'tool_call' && isScoutTool(ev.name)) add(COORD, SCOUT, 'hands over the request', [['Gives', (ev.args || {}).request], ['Why', 'Only the scout agent decides what is missing']]);
     else if (ev.type === 'tool_call' && ev.name === 'ask_user') add(COORD, tool('ask_user'), 'relays the question', [['Gives', (ev.args || {}).question]], 'ask');
+    else if (ev.type === 'tool_call' && ev.name === 'ask_browser') add(COORD, tool('ask_browser'), 'asks the browser for your position', [['Why', 'The scout agent needs to know where you are'], ['Gives', 'nothing: the position never passes through the coordinator']], 'ask');
     else if (ev.type === 'sub' && ev.kind === 'tool_call') add(SCOUT, tool(ev.name), 'looks up', [['Gives', show(ev.args)]]);
     else if (ev.type === 'sub' && ev.kind === 'tool_result') add(tool(ev.name), SCOUT, 'returns', [['Returns', show(json(ev.content))]]);
     else if (ev.type === 'sub' && ev.kind === 'result') { sawReport = true; add(SCOUT, COORD, 'reports back', report(ev.data)); }
     else if (ev.type === 'tool_result' && isScoutTool(ev.name)) { if (!sawReport) add(SCOUT, COORD, 'reports back', report(ev.data)); }
     else if (ev.type === 'tool_result' && ev.name === 'ask_user') add(tool('ask_user'), COORD, 'returns your answer', [['Returns', show(ev.data)]]);
+    else if (ev.type === 'tool_result' && ev.name === 'ask_browser') { add(tool('ask_browser'), COORD, 'returns what your device did', [['Returns', show(ev.data)]]); answered = false; }  // one sentence, never the position
     else if (ev.type === 'interrupt') { add(COORD, YOU, 'asks and waits', [['Asks', ev.question]], 'ask'); answered = true; }
+    else if (ev.type === 'browser') { add(COORD, YOU, 'waits for your device', [['Asks', 'Allow location, or type the area and city instead']], 'ask'); answered = true; }  // typing answers it: the next message then counts as the answer
     else if (ev.type === 'message') add(COORD, YOU, 'replies', [['Says', ev.text]]);
     else if (ev.type === 'error') add(['Error', 'tool'], COORD, 'failed', [['Message', ev.message || show(ev)]]);
   }

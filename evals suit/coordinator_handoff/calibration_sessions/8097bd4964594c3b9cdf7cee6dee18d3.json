@@ -1,0 +1,76 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-01T12:36:03.973Z",
+   "kind": "message",
+   "said": "gyms in Bangalore",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "gyms in Bangalore",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area"
+      ],
+      "question": "Which area in Bangalore are you interested in?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Which area in Bangalore are you interested in?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-12-01T12:36:06.754Z",
+   "kind": "answer",
+   "said": "Koramangala",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "gyms in Bangalore. Area: Koramangala",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "sc8294d479527",
+      "query": "gyms in Koramangala Bangalore",
+      "area": "Koramangala",
+      "city": "Bangalore",
+      "count": 20,
+      "device": false
+     }
+    }
+   ],
+   "reply": "I found 20 gyms in Koramangala, Bangalore. The top one is Live Fitness Gym with a 4.9 rating and 1,064 reviews.",
+   "error": null
+  }
+ ],
+ "searches": {
+  "sc8294d479527": {
+   "id": "sc8294d479527",
+   "label": "S1",
+   "query": "gyms in Koramangala Bangalore",
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "count": 20,
+   "device": false,
+   "turn": 2,
+   "step": 0
+  }
+ },
+ "environment": "development"
+}

@@ -1,5 +1,6 @@
-"""Save prompts/scout-call-judge.md in Langfuse prompt management. A new version is created only when the text changed.
-The file is the source of truth; scout_call_eval.py reads the prompt back from Langfuse by label.
+"""Save the judge prompts in prompts/ (scout-call-judge.md, scout-call-judge-before-answer-agent.md) in Langfuse prompt management, each
+under its file name. A new version is created only when the text changed.
+The files are the source of truth; scout_call_eval.py reads the prompts back from Langfuse by label.
 usage: python sync_prompt.py [label]     (default label: draft)"""
 import sys
 from pathlib import Path

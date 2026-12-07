@@ -1,0 +1,647 @@
+[
+ {
+  "observation_id": "c5b9f8dbdce2cb7d",
+  "session_id": "217a15ff6c6a4c11b8669e81ea7c7d0e",
+  "time": "2026-11-27T06:00:45.252Z",
+  "request": "find malls markets near me",
+  "request_no": 1,
+  "memory": "Person: find malls markets near me",
+  "report": {
+   "status": "needs_input",
+   "business_type": "malls markets",
+   "area": null,
+   "city": null,
+   "missing": [
+    "location"
+   ],
+   "question": null,
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": true,
+  "near_me": "yes",
+  "critique": "The person explicitly asks for malls and markets 'near me'. Under Definition 1, using 'near me' indicates a request relative to their own present location, which makes this a near-me request.",
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "The person asked for places around themselves and the scout agent took the near-me path."
+ },
+ {
+  "observation_id": "88d1fb3a2cbefb91",
+  "session_id": "217a15ff6c6a4c11b8669e81ea7c7d0e",
+  "time": "2026-11-27T06:10:24.605Z",
+  "request": "FAITH hospital address needed in vijaayawada who is specialist for lungs",
+  "request_no": 2,
+  "memory": "Person: find malls markets near me\nPerson: FAITH hospital address needed in vijaayawada who is specialist for lungs",
+  "report": {
+   "status": "needs_input",
+   "business_type": "hospitals",
+   "area": null,
+   "city": "vijaayawada",
+   "missing": [
+    "area"
+   ],
+   "question": "Please provide the area or locality in Vijayawada where you need the Faith Hospital address.",
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person's newest request asks for the address of FAITH hospital in Vijayawada and a lung specialist there. The newest request replaces the previous one ('near me'). It names a specific city and hospital and does not ask for places near the person's current location.",
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "0fcd860ef313ac7e",
+  "session_id": "217a15ff6c6a4c11b8669e81ea7c7d0e",
+  "time": "2026-11-27T06:13:24.198Z",
+  "request": "FAITH hospital address needed in Vijayawada Pantakaluva Road who is specialist for lungs",
+  "request_no": 3,
+  "memory": "Person: find malls markets near me\nPerson: FAITH hospital address needed in vijaayawada who is specialist for lungs\nCoordinator asked the person: \"Please tell me the area or locality in Vijayawada where Faith Hospital is located.\"\nPerson answered: patamata\nCoordinator asked the person: \"Could you provide a correct spelling or a nearby landmark for Faith Hospital in Patamata?\"\nPerson answered: Pantakaluva Road\nPerson: retry",
+  "report": {
+   "status": "needs_input",
+   "business_type": "hospitals",
+   "area": "Pantakaluva Road",
+   "city": "Vijayawada",
+   "missing": [
+    "area"
+   ],
+   "question": "Could you provide a different spelling of the area or a nearby landmark?",
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person's initial request asked for places near them, but their newer request asks for the address of Faith Hospital in Patamata, Vijayawada (specifically on Pantakaluva Road). The edge rule states that the request at the end of the conversation replaces older ones. The final request names specific locations and does not ask for places near the person's current location.",
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "e3d086b209163306",
+  "session_id": "4326f0e8ebbd4bb2bf18a80c940a4539",
+  "time": "2026-12-01T12:36:04.514Z",
+  "request": "gyms in Koramangala Bangalore",
+  "request_no": 1,
+  "memory": "Person: gyms in Koramangala Bangalore",
+  "report": {
+   "status": "ready",
+   "business_type": null,
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "missing": [],
+   "question": null,
+   "args": {
+    "query": "gyms in Koramangala Bangalore",
+    "lat": 12.93524,
+    "lng": 77.62453,
+    "radius_m": null,
+    "lang": "en"
+   },
+   "problem": null,
+   "use_device_location": false,
+   "search": {
+    "id": "sd465035e1406",
+    "count": 20,
+    "cached": false,
+    "elapsed_ms": 2328,
+    "highlights": {
+     "avg_rating": 4.64,
+     "best": {
+      "name": "Live Fitness Gym",
+      "rating": 4.9,
+      "reviews": 1064
+     }
+    },
+    "top": [
+     {
+      "name": "Live Fitness Gym",
+      "rating": 4.9,
+      "reviews": 1064
+     },
+     {
+      "name": "Health & Fitness GYM",
+      "rating": 4.9,
+      "reviews": 536
+     },
+     {
+      "name": "MUSCLE FITNESS CENTER KORAMANGALA",
+      "rating": 5.0,
+      "reviews": 66
+     }
+    ]
+   }
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person asks for gyms in Koramangala, Bangalore. They name a specific area and city, and say nothing about wanting places near themselves.",
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "5408ad3ad3cdb81f",
+  "session_id": "8097bd4964594c3b9cdf7cee6dee18d3",
+  "time": "2026-12-01T12:36:04.662Z",
+  "request": "gyms in Bangalore",
+  "request_no": 1,
+  "memory": "Person: gyms in Bangalore",
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "area": null,
+   "city": "Bangalore",
+   "missing": [
+    "area"
+   ],
+   "question": "Which area in Bangalore are you interested in?",
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person asks for gyms in Bangalore. They name a city and say nothing about wanting places near themselves, so the rule for a kind of place in a city decides it.",
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "206c1cb18fbbe369",
+  "session_id": "d2949198bb964122bd93a9b9dc5c5c46",
+  "time": "2026-12-01T12:37:21.088Z",
+  "request": "gyms near me",
+  "request_no": 1,
+  "memory": "Person: gyms near me",
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "area": null,
+   "city": null,
+   "missing": [
+    "location"
+   ],
+   "question": null,
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": true,
+  "near_me": "yes",
+  "critique": "The person explicitly asks for gyms 'near me', which falls under the first rule of the definitions.",
+  "judge_model": "gemini-3.1-flash-lite",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "The person asked for places around themselves and the scout agent took the near-me path."
+ },
+ {
+  "observation_id": "65d897956c55a65f",
+  "session_id": "7985f3906c6d40cb862df83c19652a3e",
+  "time": "2026-12-01T12:38:17.239Z",
+  "request": "gyms near me",
+  "request_no": 1,
+  "memory": "Person: gyms near me",
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "area": null,
+   "city": null,
+   "missing": [
+    "location"
+   ],
+   "question": null,
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": true,
+  "near_me": "yes",
+  "critique": "The person explicitly asks for gyms 'near me', which falls under the first rule of the definitions.",
+  "judge_model": "gemini-3.1-flash-lite",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "The person asked for places around themselves and the scout agent took the near-me path."
+ },
+ {
+  "observation_id": "8fb402eebaec01cf",
+  "session_id": "2e569e2989044fa08e005806260b2ef4",
+  "time": "2026-12-01T12:39:14.654Z",
+  "request": "Koramangala mein gym batao",
+  "request_no": 1,
+  "memory": "Person: Koramangala mein gym batao",
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "area": "Koramangala",
+   "city": null,
+   "missing": [
+    "city"
+   ],
+   "question": "Which city is Koramangala in?",
+   "args": null,
+   "problem": null,
+   "use_device_location": false
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person is asking for gyms in Koramangala, which is a specific area in Bangalore. They are not asking for places near their current location, nor do they use any words indicating they are currently in Koramangala. This falls under the rule of asking for a kind of place in a named area.",
+  "judge_model": "gemini-3.1-flash-lite",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "363f564de4705746",
+  "session_id": "48dbcb05ea5a4061baa2cc3d230855d4",
+  "time": "2026-12-01T12:39:29.058Z",
+  "request": "gyms in Koramangala Bangalore",
+  "request_no": 1,
+  "memory": "Person: gyms in Koramangala Bangalore",
+  "report": {
+   "status": "ready",
+   "business_type": null,
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "missing": [],
+   "question": null,
+   "args": {
+    "query": "gyms in Koramangala Bangalore",
+    "lat": 12.93524,
+    "lng": 77.62453,
+    "radius_m": null,
+    "lang": "en"
+   },
+   "problem": null,
+   "use_device_location": false,
+   "search": {
+    "id": "sd465035e1406",
+    "count": 20,
+    "cached": true,
+    "elapsed_ms": 2328,
+    "highlights": {
+     "avg_rating": 4.64,
+     "best": {
+      "name": "Live Fitness Gym",
+      "rating": 4.9,
+      "reviews": 1064
+     }
+    },
+    "top": [
+     {
+      "name": "Live Fitness Gym",
+      "rating": 4.9,
+      "reviews": 1064
+     },
+     {
+      "name": "Health & Fitness GYM",
+      "rating": 4.9,
+      "reviews": 536
+     },
+     {
+      "name": "MUSCLE FITNESS CENTER KORAMANGALA",
+      "rating": 5.0,
+      "reviews": 66
+     }
+    ]
+   }
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person is asking for gyms in a specific area, Koramangala, Bangalore. They do not mention their own location or use any words indicating they want the gyms to be near them. This falls under the rule where the closeness is about a named area, not the person.",
+  "judge_model": "gemini-3.1-flash-lite",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "2f87eb7916196756",
+  "session_id": "060d0fef0dc441ce95c6ecb5d6cb8d57",
+  "time": "2026-12-01T12:39:44.278Z",
+  "request": "best gym in Koramangala Bangalore and does it have parking?",
+  "request_no": 1,
+  "memory": "Person: best gym in Koramangala Bangalore and does it have parking?",
+  "report": {
+   "status": "ready",
+   "business_type": "gyms",
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "missing": [],
+   "question": null,
+   "args": {
+    "query": "gyms in Koramangala Bangalore",
+    "lat": 12.93524,
+    "lng": 77.62453,
+    "radius_m": null,
+    "lang": "en"
+   },
+   "problem": null,
+   "use_device_location": false,
+   "search": {
+    "id": "sd465035e1406",
+    "count": 20,
+    "cached": true,
+    "elapsed_ms": 2328,
+    "highlights": {
+     "avg_rating": 4.64,
+     "best": {
+      "name": "Live Fitness Gym",
+      "rating": 4.9,
+      "reviews": 1064
+     }
+    },
+    "top": [
+     {
+      "name": "Live Fitness Gym",
+      "rating": 4.9,
+      "reviews": 1064
+     },
+     {
+      "name": "Health & Fitness GYM",
+      "rating": 4.9,
+      "reviews": 536
+     },
+     {
+      "name": "MUSCLE FITNESS CENTER KORAMANGALA",
+      "rating": 5.0,
+      "reviews": 66
+     }
+    ]
+   }
+  },
+  "scout_near_me": false,
+  "near_me": "no",
+  "critique": "The person is asking for a gym in a specific area, Koramangala, Bangalore. They do not mention their own location or use any words indicating they want the gym to be near where they are currently located. Therefore, the request is about a named area, not the person's position.",
+  "judge_model": "gemini-3.1-flash-lite",
+  "prompt": "file",
+  "failure_type": "none",
+  "verdict": "pass",
+  "why": "Not a near-me request, and the scout agent did not go for the device position."
+ },
+ {
+  "observation_id": "b76d21f3706f9f91",
+  "session_id": "4c6f88c4da0947d284f9bd0165d4bf6b",
+  "time": "2026-12-02T17:57:15.524Z",
+  "request": "dietitians in Vijayawada",
+  "request_no": 1,
+  "memory": "Person: DIETETIONS IN VIJAYAWADA",
+  "report": {
+   "status": "needs_input",
+   "business_type": "dietitians",
+   "area": null,
+   "city": "Vijayawada",
+   "missing": [
+    "area"
+   ],
+   "question": "Which area in Vijayawada should I search?",
+   "args": null,
+   "problem": null,
+   "use_device_location": false,
+   "ask_about": null
+  },
+  "scout_near_me": false,
+  "near_me": null,
+  "critique": null,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": null,
+  "verdict": "unknown",
+  "why": "The judge model gave no clear answer."
+ },
+ {
+  "observation_id": "34f94b36f30f8609",
+  "session_id": "46807c3074c14cfca4fae2be40797ce1",
+  "time": "2026-12-02T18:10:35.934Z",
+  "request": "Manyavar stores near me",
+  "request_no": 1,
+  "memory": "Person: Manyavar STORES NEAR ME",
+  "report": {
+   "status": "needs_input",
+   "business_type": "manyavar stores",
+   "area": null,
+   "city": null,
+   "missing": [
+    "location"
+   ],
+   "question": null,
+   "args": null,
+   "problem": null,
+   "use_device_location": false,
+   "ask_about": null
+  },
+  "scout_near_me": true,
+  "near_me": null,
+  "critique": null,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": null,
+  "verdict": "unknown",
+  "why": "The judge model gave no clear answer."
+ },
+ {
+  "observation_id": "5580bca9418fbcde",
+  "session_id": "46807c3074c14cfca4fae2be40797ce1",
+  "time": "2026-12-02T18:24:44.931Z",
+  "request": "gyms near me",
+  "request_no": 2,
+  "memory": "Person: Manyavar STORES NEAR ME\nPerson: I AM ALSO LOOKING FOR GYM SO I WANT THENEAREST GYM FOR YOUT OPTION 1 AREA",
+  "report": {
+   "status": "needs_input",
+   "business_type": "gyms",
+   "area": null,
+   "city": null,
+   "missing": [
+    "location"
+   ],
+   "question": null,
+   "args": null,
+   "problem": null,
+   "use_device_location": false,
+   "ask_about": null
+  },
+  "scout_near_me": true,
+  "near_me": null,
+  "critique": null,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": null,
+  "verdict": "unknown",
+  "why": "The judge model gave no clear answer."
+ },
+ {
+  "observation_id": "e4cf6479c9964185",
+  "session_id": "db6d76ed8cb4425f9c28067ad1fdbe74",
+  "time": "2026-12-02T19:06:42.101Z",
+  "request": "Hospitals in Hyderabad",
+  "request_no": 1,
+  "memory": "Person: Hospitals in Hyderabad",
+  "report": {
+   "status": "needs_input",
+   "business_type": "hospitals",
+   "area": null,
+   "city": "Hyderabad",
+   "missing": [
+    "area"
+   ],
+   "question": "Which area in Hyderabad should I search for hospitals?",
+   "args": null,
+   "problem": null,
+   "use_device_location": false,
+   "ask_about": null
+  },
+  "scout_near_me": false,
+  "near_me": null,
+  "critique": null,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": null,
+  "verdict": "unknown",
+  "why": "The judge model gave no clear answer."
+ },
+ {
+  "observation_id": "d415ab10adf23d43",
+  "session_id": "c434b7bcb2d74956af5accadcd08c25a",
+  "time": "2026-12-03T03:20:12.096Z",
+  "request": "car service centres in Madhapur Hyderabad. Recommend the best one based on customer ratings.",
+  "request_no": 1,
+  "memory": "Person: Find car service centres in Madhapur, Hyderabad, and recommend the best one based on customer ratings.",
+  "report": {
+   "status": "ready",
+   "business_type": "car service centres",
+   "area": "Madhapur",
+   "city": "Hyderabad",
+   "missing": [],
+   "question": null,
+   "args": {
+    "query": "car service centres in Madhapur Hyderabad",
+    "lat": 17.44858,
+    "lng": 78.3908,
+    "radius_m": null,
+    "lang": "en"
+   },
+   "problem": null,
+   "use_device_location": false,
+   "ask_about": "Which car service centre has the highest customer rating?",
+   "search": {
+    "id": "s0594fc1a137b",
+    "count": 20,
+    "cached": false,
+    "elapsed_ms": 2984,
+    "highlights": {
+     "avg_rating": 4.6,
+     "best": {
+      "name": "VehicleFix Car Service Madhapur",
+      "rating": 5.0,
+      "reviews": 115
+     }
+    },
+    "top": [
+     {
+      "name": "VehicleFix Car Service Madhapur",
+      "rating": 5.0,
+      "reviews": 115
+     },
+     {
+      "name": "Maruti Suzuki Service (Adarsha automotives)",
+      "rating": 4.9,
+      "reviews": 784
+     },
+     {
+      "name": "I Car Service – Luxury Car Specialists Hyderabad",
+      "rating": 4.9,
+      "reviews": 476
+     }
+    ]
+   }
+  },
+  "scout_near_me": false,
+  "near_me": null,
+  "critique": null,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": null,
+  "verdict": "unknown",
+  "why": "The judge model gave no clear answer."
+ },
+ {
+  "observation_id": "22777ada192cd3a0",
+  "session_id": "3abfffe0ba1d40fca64e4050471fe589",
+  "time": "2026-12-03T08:22:00.391Z",
+  "request": "cafes in Madhapur Hyderabad",
+  "request_no": 1,
+  "memory": "Person: cafes in Madhapur Hyderabad",
+  "report": {
+   "status": "ready",
+   "business_type": "cafes",
+   "area": "Madhapur",
+   "city": "Hyderabad",
+   "missing": [],
+   "question": null,
+   "args": {
+    "query": "cafes in Madhapur Hyderabad",
+    "lat": 17.44858,
+    "lng": 78.3908,
+    "radius_m": null,
+    "lang": "en"
+   },
+   "problem": null,
+   "use_device_location": false,
+   "ask_about": null,
+   "search": {
+    "id": "s9b6613d3dabf",
+    "count": 20,
+    "cached": false,
+    "elapsed_ms": 3454,
+    "highlights": {
+     "avg_rating": 4.44,
+     "best": {
+      "name": "J Brews Cafe",
+      "rating": 4.9,
+      "reviews": 317
+     }
+    },
+    "top": [
+     {
+      "name": "J Brews Cafe",
+      "rating": 4.9,
+      "reviews": 317
+     },
+     {
+      "name": "Cliff Cafe | Madhapur",
+      "rating": 4.7,
+      "reviews": 623
+     },
+     {
+      "name": "Lighthouse Speciality Coffee",
+      "rating": 4.8,
+      "reviews": 46
+     }
+    ]
+   }
+  },
+  "scout_near_me": false,
+  "near_me": null,
+  "critique": null,
+  "judge_model": "gemini-3.6-flash",
+  "prompt": "file",
+  "failure_type": null,
+  "verdict": "unknown",
+  "why": "The judge model gave no clear answer."
+ }
+]

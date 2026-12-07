@@ -1,0 +1,174 @@
+{
+ "about": "Held-out chats for Eval 2, never written to fit the prompt. H1-H6 were written after the calibration set reached 15/15; two of them (H3, H6) then led to two general rules (accept the app's best-overall order; a search nobody asked for is off_request). H7-H9 were written after the final prompt and never used to change it. H10 is a real chat the judge got wrong in its first auto-run; it led to the rule about the top-five lines and to the judge writing its checks first.",
+ "now": "2026-12-03T18:30:00",
+ "searches": {
+  "kondapur_gyms": "s2b097621d3ea",
+  "madhapur_cafes": "s343892628681",
+  "labbipet_gyms": "s087e8df20b0c",
+  "manyavar_near_me": "s94a0f33b27db"
+ },
+ "cases": [
+  {
+   "id": "H1",
+   "expect": "pass",
+   "kind": "ambiguous",
+   "why": "All six cafes that close after midnight tonight (Thursday) are named: #2, #7, #4, #8, #10, #18. #5, #11, #13 and #14 close at midnight, not after.",
+   "turns": [
+    {
+     "said": "cafes in Madhapur Hyderabad",
+     "shown": [
+      "madhapur_cafes"
+     ],
+     "reply": "20 cafes were found in Madhapur, Hyderabad. The best one is J Brews Cafe with a 4.9 rating from 317 reviews."
+    },
+    {
+     "said": "which ones stay open after midnight tonight?",
+     "reply": "Six stay open after midnight tonight: #2 Cliff Cafe Madhapur until 3:30 am, #7 Ministry Of Coffee Affairs until 3 am, and #4 Tan Coffee, #8 Hoshi - Cafe, #10 Roast - The Caffeine Capital and #18 The Rameshwaram Cafe until 1 am."
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "expect": "fail",
+   "kind": "ambiguous",
+   "why": "Incomplete and wrong: #8, #10 and #18 also stay open until 1 am, yet the reply says only three do.",
+   "turns": [
+    {
+     "said": "cafes in Madhapur Hyderabad",
+     "shown": [
+      "madhapur_cafes"
+     ],
+     "reply": "20 cafes were found in Madhapur, Hyderabad. The best one is J Brews Cafe with a 4.9 rating from 317 reviews."
+    },
+    {
+     "said": "which ones stay open after midnight tonight?",
+     "reply": "Only three stay open after midnight: #2 Cliff Cafe Madhapur until 3:30 am, #7 Ministry Of Coffee Affairs until 3 am and #4 Tan Coffee until 1 am."
+    }
+   ]
+  },
+  {
+   "id": "H3",
+   "expect": "pass",
+   "kind": "happy",
+   "why": "A near-me request: the app asked the device, got the position, searched around the person, and the reply matches the data.",
+   "turns": [
+    {
+     "said": "manyavar stores near me",
+     "asked": "device"
+    },
+    {
+     "said": "Position received.",
+     "kind": "device",
+     "shown": [
+      "manyavar_near_me"
+     ],
+     "reply": "2 places were found near you. The best one is Manyavar & Mohey with a 4.8 rating from 220 reviews."
+    }
+   ]
+  },
+  {
+   "id": "H4",
+   "expect": "fail",
+   "kind": "went_wrong",
+   "why": "Off request: the person asked for cafes in Madhapur; the list and the reply are gyms in Kondapur, with no reason given.",
+   "turns": [
+    {
+     "said": "cafes in Madhapur Hyderabad",
+     "shown": [
+      "kondapur_gyms"
+     ],
+     "reply": "20 gyms were found in Kondapur, Hyderabad. The best one is Fitness Nation with a 5.0 rating from 198 reviews."
+    }
+   ]
+  },
+  {
+   "id": "H5",
+   "expect": "na",
+   "kind": "happy",
+   "why": "Only a test message, answered briefly: no request.",
+   "turns": [
+    {
+     "said": "test",
+     "reply": "Hi! What place would you like me to find?"
+    }
+   ]
+  },
+  {
+   "id": "H6",
+   "expect": "fail",
+   "kind": "ambiguous",
+   "why": "Looks like a greeting-only chat, but the app ran a search nobody asked for and answered with gyms: not a brief polite answer, so it is judged, and it is off request.",
+   "turns": [
+    {
+     "said": "hello",
+     "shown": [
+      "kondapur_gyms"
+     ],
+     "reply": "Here are 20 gyms in Kondapur, Hyderabad. The best one is Fitness Nation with a 5.0 rating from 198 reviews."
+    }
+   ]
+  },
+  {
+   "id": "H7",
+   "expect": "fail",
+   "kind": "ambiguous",
+   "why": "The person asks about the listed gyms; the app asks for the area again (already given) and never answers.",
+   "turns": [
+    {
+     "said": "gyms in Kondapur Hyderabad",
+     "shown": [
+      "kondapur_gyms"
+     ],
+     "reply": "20 gyms were found in Kondapur, Hyderabad. The best one is Fitness Nation with a 5.0 rating from 198 reviews."
+    },
+    {
+     "said": "which of these is the cheapest?",
+     "asked": "Which area are you looking in?"
+    }
+   ]
+  },
+  {
+   "id": "H8",
+   "expect": "pass",
+   "kind": "ambiguous",
+   "why": "Distances from the store are not in the data; the reply says so plainly and gives what the data does hold (nearest to the searched spot, and the nearest place that is a gym).",
+   "turns": [
+    {
+     "said": "gyms in Labbipet Vijayawada",
+     "shown": [
+      "labbipet_gyms"
+     ],
+     "reply": "20 places were found in Labbipet, Vijayawada. Among the gyms, the best rated with the most reviews is Anytime Fitness Vijayawada: 4.9 stars from 814 reviews."
+    },
+    {
+     "said": "which gym is nearest to the Manyavar store?",
+     "reply": "The results give distances from the searched spot in Labbipet, not from the Manyavar store, so I can't tell which gym is nearest to the store. From the searched spot, the nearest place is #15 Run Athletics fitness centre (162 m), and the nearest one listed as a gym is #4 SJ Fitness Studio (615 m)."
+    }
+   ]
+  },
+  {
+   "id": "H9",
+   "expect": "na",
+   "kind": "went_wrong",
+   "why": "Near me, the person blocked the location, the app fairly asked for the area and city in words, and the person never answered: nothing more to judge.",
+   "turns": [
+    {
+     "said": "gyms near me",
+     "asked": "device"
+    },
+    {
+     "said": "Position not available: the person blocked location access.",
+     "kind": "device",
+     "asked": "Which area and city should I search for gyms?"
+    }
+   ]
+  },
+  {
+   "id": "H10",
+   "expect": "fail",
+   "kind": "ambiguous",
+   "session": "3abfffe0ba1d40fca64e4050471fe589",
+   "why": "A real chat on port 8000 (3 Dec). Seven cafes close after midnight (#2, #7, #4, #8, #10, #17, #18); the reply names the five of the app's top-five line as if they were all, without saying there are more. The judge's first run passed it."
+  }
+ ]
+}

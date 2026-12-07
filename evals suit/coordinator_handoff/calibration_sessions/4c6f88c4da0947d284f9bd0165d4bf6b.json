@@ -1,0 +1,64 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-02T17:57:13.625Z",
+   "kind": "message",
+   "said": "DIETETIONS IN VIJAYAWADA",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "dietitians in Vijayawada",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area"
+      ],
+      "question": "Which area in Vijayawada should I search?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Which area in Vijayawada should I search?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-12-02T17:58:22.435Z",
+   "kind": "answer",
+   "said": "USE MY LOCATION",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "dietitians in Vijayawada. Answer: USE MY LOCATION",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area"
+      ],
+      "question": "Which area in Vijayawada should I search for dietetions?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Which area in Vijayawada should I search for dietitians?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  }
+ ],
+ "searches": {},
+ "environment": "development"
+}

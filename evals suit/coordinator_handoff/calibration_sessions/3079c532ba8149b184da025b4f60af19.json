@@ -1,0 +1,106 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-11-18T09:42:52.058Z",
+   "kind": "message",
+   "said": "find physiotherapist near me",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "find physiotherapist near me",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area",
+       "city"
+      ],
+      "question": "Please tell me the area (neighbourhood) and city you are looking for, e.g., \"physiotherapists in Indiranagar Bangalore\".",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Please tell me the area (neighbourhood) and city you are looking for, e.g., \"physiotherapists in Indiranagar Bangalore\"."
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-11-18T09:43:27.617Z",
+   "kind": "answer",
+   "said": "Satynarayanapuram, Vijayawada",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "find physiotherapist near me Satynarayanapuram, Vijayawada",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area"
+      ],
+      "question": "Could you provide a different spelling of the area or a nearby landmark?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Could you provide a different spelling of the area or a nearby landmark?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 3,
+   "time": "2026-11-18T09:45:21.496Z",
+   "kind": "answer",
+   "said": "Satynarayana puram, Vijayawada",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "find physiotherapist near me Satynarayana puram, Vijayawada",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "sd11fa47778e9",
+      "query": "physiotherapists in Satynarayana puram Vijayawada",
+      "area": "Satynarayana puram",
+      "city": "Vijayawada",
+      "count": 20,
+      "device": false
+     }
+    }
+   ],
+   "reply": "I found 20 physiotherapists in Satynarayana puram, Vijayawada; the top one is Hasini Physiotherapy & Pain Relief Center with a 5.0 rating from 562 reviews.",
+   "error": null
+  }
+ ],
+ "searches": {
+  "sd11fa47778e9": {
+   "id": "sd11fa47778e9",
+   "label": "S1",
+   "query": "physiotherapists in Satynarayana puram Vijayawada",
+   "area": "Satynarayana puram",
+   "city": "Vijayawada",
+   "count": 20,
+   "device": false,
+   "turn": 3,
+   "step": 0
+  }
+ },
+ "environment": "production"
+}

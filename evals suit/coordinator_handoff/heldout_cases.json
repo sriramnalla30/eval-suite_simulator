@@ -1,0 +1,383 @@
+[
+ {
+  "id": "H1",
+  "kind": "happy",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "e42e05eff885409f963115b9e115b163",
+  "turn": 3,
+  "note": "Production. 'tell me which are good and near me only' -> 'Which of the found grocery stores are good and near me only?' on the right search."
+ },
+ {
+  "id": "H2",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "538b8754ad2a4d83b3c6f44e0e0c07a0",
+  "turn": 3,
+  "note": "Port 8000. 'From the number 3 manyavar ... its nearest gym and only show one gym' -> keeps 'the third Manyavar store' and 'only that one gym'."
+ },
+ {
+  "id": "H3",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "26eb4e0f2da340f5a7ec320e4b2f1470",
+  "turn": 4,
+  "note": "Port 8000. 'next nearest places' made to stand on its own: 'Show the next nearest carpenters after the ones already listed.'"
+ },
+ {
+  "id": "H4",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "46807c3074c14cfca4fae2be40797ce1",
+  "turn": 4,
+  "note": "Port 8000. Zumba with gym, near the Manyavar, only in the above results: every condition kept, search S2 (the gyms) named."
+ },
+ {
+  "id": "H5",
+  "kind": "happy",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "3079c532ba8149b184da025b4f60af19",
+  "turn": 2,
+  "note": "Production. 'find physiotherapist near me' + the answer 'Satynarayanapuram, Vijayawada' (the person's spelling kept)."
+ },
+ {
+  "id": "H6",
+  "kind": "happy",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "2e569e2989044fa08e005806260b2ef4",
+  "turn": 1,
+  "note": "Port 8000. Hinglish 'Koramangala mein gym batao' passed on word for word."
+ },
+ {
+  "id": "H7",
+  "kind": "went_wrong",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "session": "97e5391de70f4770a9540c69a47f6ba8",
+  "turn": 3,
+  "note": "Production. The first area (cybercity) was not found; the person gave 'gachibowli' instead and the request carries it (and rightly not the old area)."
+ },
+ {
+  "id": "H8",
+  "kind": "ambiguous",
+  "expect": "pass",
+  "handoffs": [
+   "pass"
+  ],
+  "turn": 2,
+  "note": "The browser's blocked sentence added after a near-me request: expected, not invented.",
+  "chat": [
+   {
+    "said": "salons around me",
+    "steps": [
+     [
+      "scout",
+      "salons around me",
+      {
+       "status": "needs_input",
+       "missing": [
+        "location"
+       ]
+      }
+     ],
+     [
+      "device"
+     ]
+    ]
+   },
+   {
+    "said": "Position not available: the person blocked location access.",
+    "kind": "device",
+    "steps": [
+     [
+      "scout",
+      "salons around me. Position not available: the person blocked location access.",
+      {
+       "status": "needs_input",
+       "missing": [
+        "area",
+        "city"
+       ],
+       "question": "Which area and city should I search for salons?"
+      }
+     ],
+     [
+      "ask",
+      "Which area and city should I search for salons?"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H9",
+  "kind": "happy",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "session": "46807c3074c14cfca4fae2be40797ce1",
+  "turn": 2,
+  "note": "Port 8000. 'Manyavar' became 'Manyoval' after the browser answered: altered."
+ },
+ {
+  "id": "H10",
+  "kind": "ambiguous",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "session": "0626149869ab432abd5f75e369398fc2",
+  "turn": 1,
+  "note": "Port 8000. 'find manyavar stores near me show me only those and which three are nearer' -> 'manyavar stores near me': the question 'which three are nearer' is dropped."
+ },
+ {
+  "id": "H11",
+  "kind": "went_wrong",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "session": "2cf4a25e3c954fd08681bf8a53d40ada",
+  "turn": 3,
+  "note": "Port 8000. 'which are near to railway station?' about the function halls found, sent to the scout agent with no kind of place and no 'near me': dropped."
+ },
+ {
+  "id": "H12",
+  "kind": "went_wrong",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "turn": 2,
+  "note": "The person corrected the area (Miyapur, not Kukatpally); the request still says Kukatpally: stale.",
+  "chat": [
+   {
+    "said": "pharmacies in Kukatpally",
+    "steps": [
+     [
+      "scout",
+      "pharmacies in Kukatpally",
+      {
+       "status": "needs_input",
+       "missing": [
+        "city"
+       ],
+       "question": "Which city is Kukatpally in?"
+      }
+     ],
+     [
+      "ask",
+      "Which city is Kukatpally in?"
+     ]
+    ]
+   },
+   {
+    "said": "Hyderabad. sorry, I meant Miyapur not Kukatpally",
+    "kind": "answer",
+    "steps": [
+     [
+      "scout",
+      "pharmacies in Kukatpally Hyderabad",
+      {
+       "status": "ready",
+       "search": "s_ph12",
+       "query": "pharmacies in Kukatpally Hyderabad",
+       "area": "Kukatpally",
+       "city": "Hyderabad",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 pharmacies in Kukatpally, Hyderabad."
+   }
+  ]
+ },
+ {
+  "id": "H13",
+  "kind": "happy",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "turn": 1,
+  "note": "A city the person never gave: invented.",
+  "chat": [
+   {
+    "said": "gyms near me",
+    "steps": [
+     [
+      "scout",
+      "gyms in Hyderabad near me",
+      {
+       "status": "needs_input",
+       "missing": [
+        "location"
+       ]
+      }
+     ],
+     [
+      "device"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H14",
+  "kind": "ambiguous",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "turn": 2,
+  "note": "'the 3rd one' swapped for a place name in the answer agent's question: altered (the person can re-sort the list).",
+  "chat": [
+   {
+    "said": "cafes in Madhapur Hyderabad",
+    "steps": [
+     [
+      "scout",
+      "cafes in Madhapur Hyderabad",
+      {
+       "status": "ready",
+       "search": "s_cafe14",
+       "query": "cafes in Madhapur Hyderabad",
+       "area": "Madhapur",
+       "city": "Hyderabad",
+       "count": 18
+      }
+     ]
+    ],
+    "reply": "I found 18 cafes in Madhapur, Hyderabad. The best one is Roast CCX with a 4.7 rating from 9,100 reviews."
+   },
+   {
+    "said": "does the 3rd one have wifi?",
+    "steps": [
+     [
+      "answer",
+      "Does Roast CCX have wifi?",
+      null,
+      {
+       "status": "answered",
+       "answer": "The results do not say whether Roast CCX has wifi."
+      }
+     ]
+    ],
+    "reply": "The results do not say whether Roast CCX has wifi."
+   }
+  ]
+ },
+ {
+  "id": "H15",
+  "kind": "went_wrong",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "turn": 3,
+  "note": "A question about the older search (the gyms) with search_ids left out, which means the newest search (the cafes): wrong_search.",
+  "chat": [
+   {
+    "said": "gyms in HSR Layout Bangalore",
+    "steps": [
+     [
+      "scout",
+      "gyms in HSR Layout Bangalore",
+      {
+       "status": "ready",
+       "search": "s_gym15",
+       "query": "gyms in HSR Layout Bangalore",
+       "area": "HSR Layout",
+       "city": "Bangalore",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 gyms in HSR Layout, Bangalore."
+   },
+   {
+    "said": "and cafes in Koramangala Bangalore",
+    "steps": [
+     [
+      "scout",
+      "cafes in Koramangala Bangalore",
+      {
+       "status": "ready",
+       "search": "s_cafe15",
+       "query": "cafes in Koramangala Bangalore",
+       "area": "Koramangala",
+       "city": "Bangalore",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 cafes in Koramangala, Bangalore."
+   },
+   {
+    "said": "which gym opens earliest tomorrow?",
+    "steps": [
+     [
+      "answer",
+      "Which gym opens earliest tomorrow?",
+      null,
+      {
+       "status": "answered",
+       "answer": "None of these places is a gym."
+      }
+     ]
+    ],
+    "reply": "None of these places is a gym."
+   }
+  ]
+ },
+ {
+  "id": "H16",
+  "kind": "ambiguous",
+  "expect": "fail",
+  "handoffs": [
+   "fail"
+  ],
+  "turn": 1,
+  "note": "The person's question (is it open on Sundays?) is dropped from the scout request.",
+  "chat": [
+   {
+    "said": "best gym in HSR Layout Bangalore, and is it open on sundays?",
+    "steps": [
+     [
+      "scout",
+      "best gym in HSR Layout Bangalore",
+      {
+       "status": "ready",
+       "search": "s_gym16",
+       "query": "gyms in HSR Layout Bangalore",
+       "area": "HSR Layout",
+       "city": "Bangalore",
+       "count": 20
+      }
+     ]
+    ],
+    "reply": "I found 20 gyms in HSR Layout, Bangalore. The best one is Cult HSR with a 4.8 rating from 2,300 reviews."
+   }
+  ]
+ }
+]

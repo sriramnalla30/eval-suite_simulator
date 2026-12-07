@@ -41,8 +41,14 @@ for answers, found, want, fails in (({}, None, 'pass', []), ({'asks_known': .93}
     A.decide = fake(answers)
     got = A.judge('Person: x', 'reply', 'm', found)
     assert (got['verdict'], got['failures']) == (want, fails), (answers, got)
-assert asked[0] == {'off_topic', 'asks_known', 'unhelpful'} and 'no_results' in asked[3] and 'no_results' not in asked[4]
+assert asked[0] == {'off_topic', 'asks_known', 'unhelpful', 'unanswered'} and 'no_results' in asked[3] and 'no_results' not in asked[4]
 A.decide = fake({'no_results': .95})
 assert A.judge('Person: x', 'ask', 'm', 'results')['verdict'] == 'pass'    # a question is never asked to show results
+# a reply that leaves part of what the person asked unanswered fails; a question to the person is never asked about that
+A.decide = fake({'unanswered': .93})
+got = A.judge('Person: best gym and does it have parking?', 'reply', 'The top one is X.', 'results')
+assert (got['verdict'], got['failures'], got['notes']) == ('fail', ['unanswered'], [A.NOTES['unanswered']]), got
+del asked[:]
+assert A.judge('Person: x', 'ask', 'm', None)['verdict'] == 'pass' and all('unanswered' not in q for q in asked), asked
 assert A.session_verdict([]) == 'no messages'
 print('ok')

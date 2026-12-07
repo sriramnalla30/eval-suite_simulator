@@ -6,23 +6,35 @@ again. Eval 3 judges the scout calls that were made, so a call that never happen
 
 For EVERY coordinator model call in a Langfuse session (the observations named "Coordinator: model call"):
   1. What the coordinator was reacting to is read from the conversation it was given (the model call's input in Langfuse). The LAST thing in it is
-       person_message   the person's message          -> the judge model decides: is this about finding places?
+       person_message   the person's message          -> the judge model decides: does it call for a place search?
        person_answer    the person's answer to a question the coordinator relayed -> the judge model decides: does it continue a place search?
        scout_report     the scout agent's report had just come back -> the coordinator must relay it (ask the person, or reply), so no
                         new scout call is expected. Decided by rule, no model is asked.
+       browser_answer   the person's browser answered the position request (near me): allowed, blocked or no answer -> the coordinator must
+                        call the scout agent again, so a call is expected. Decided by rule, no model is asked. When the person typed a place
+                        instead of answering, that is a person_answer (the words they typed) and the judge model decides, like for any answer.
+       answer_report    the answer agent's result had come back. With words for the person, those are the reply (the app ends the turn there),
+                        so no scout call is expected. Without words the call is NOT JUDGED (verdict na, it does not count). Decided by rule.
   2. What the coordinator did is read from the same model call's output in Langfuse: did it call scout_agent?
   3. Compare the two:
        should call + called          PASS
        should call + did not         FAIL  not_called      (it asked the person or replied in text instead of handing over)
        should not call + did not     PASS
-       should not call + called      FAIL  called_wrongly  (a scout search for something that is not a place search, or a second search
+       should not call + called      FAIL  called_wrongly  (a scout search for something that does not call for one, or a second search
                                                             where the coordinator had to relay the report)
-A session PASSES only if every one of its coordinator model calls passes. One failing call fails the session.
+A session PASSES only if every judged coordinator model call passes. One failing call fails the session.
+
+Follow-ups and the answer agent. A question or follow-up about places already found ("which one opens earliest?") now belongs to the app's
+answer_agent. Chats saved before the app had it sent such a follow-up to the scout agent. So each model call is judged by the rules of the app
+that made it, read from the tools that call was offered (has_answer_agent):
+       offered answer_agent         a follow-up about found places is NOT for the scout agent   prompt scout-call-judge
+       not offered (older chats)    such a follow-up IS for the scout agent                     prompt scout-call-judge-before-answer-agent
+This eval asks about the scout agent only. Whether answer_agent was called when it should be is not checked here (that is eval 7).
 
 The judge sees the conversation up to that call and nothing the coordinator did afterwards, so it cannot lean on the coordinator's choice. It
-answers one question ("should the coordinator call the scout agent now?") with a critique first. Its prompt lives in prompts/scout-call-judge.md
-and in Langfuse prompt management (name scout-call-judge); sync_prompt.py saves it there. scout_call_calibrate.py checks the judge against
-labelled cases (scout_call_cases.json).
+answers one question ("should the coordinator call the scout agent now?") with a critique first. Its prompts live in prompts/ and in Langfuse
+prompt management under the same names; sync_prompt.py saves them there. scout_call_calibrate.py checks the judge against labelled cases
+(scout_call_cases.json).
 
 usage:
   python scout_call_eval.py <session_id> [<session_id> ...]
@@ -40,20 +52,31 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / 'scout_fields'))
 sys.path.insert(0, str(HERE.parent / 'coordinator_handoff'))
 import eval_core  # Langfuse access and the judge model, shared with the other evals
-from handoff_eval import render_memory  # the coordinator's saved conversation as plain lines
+from memory_lines import render_memory, typed_text  # the coordinator's saved conversation as plain lines; the words a person typed to the browser request
 
 COORDINATOR_CALL = 'Coordinator: model call'  # the name the app gives every model call of the coordinator (app/coordinator.py)
-_prompt = None
+# The judge has one prompt per set of rules the coordinator ran on. Which one a model call gets is read from the tools it was offered.
+JUDGE_PROMPT = 'scout-call-judge'  # offered answer_agent: a follow-up about places already found goes to it, not to the scout agent
+OLD_JUDGE_PROMPT = 'scout-call-judge-before-answer-agent'  # chats saved before the answer agent: such a follow-up goes to the scout agent
+_prompts = {}
 
 
-def judge_prompt():
-    """The judge prompt from Langfuse prompt management (name scout-call-judge, label draft). Save the file there with sync_prompt.py."""
-    global _prompt
-    if _prompt is None:
+def judge_prompt(name=JUDGE_PROMPT):
+    """A judge prompt from Langfuse prompt management (label draft). Save the files in prompts/ there with sync_prompt.py."""
+    if name not in _prompts:
         from langfuse import Langfuse
         client = Langfuse(public_key=eval_core.ENV['LANGFUSE_PUBLIC_KEY'], secret_key=eval_core.ENV['LANGFUSE_SECRET_KEY'], base_url=eval_core.LANGFUSE)
-        _prompt = client.get_prompt('scout-call-judge', type='text', label=eval_core.PROMPT_LABEL, cache_ttl_seconds=0)
-    return _prompt
+        _prompts[name] = client.get_prompt(name, type='text', label=eval_core.PROMPT_LABEL, cache_ttl_seconds=0)
+    return _prompts[name]
+
+
+def prompt_for(offered_answer_agent):
+    """(prompt, its name in words for the results) for a model call that was, or was not, offered the answer agent."""
+    if offered_answer_agent:
+        prompt = judge_prompt(JUDGE_PROMPT)
+        return prompt, f'v{prompt.version}'
+    prompt = judge_prompt(OLD_JUDGE_PROMPT)
+    return prompt, f'v{prompt.version} (rules from before the answer agent)'
 
 
 def _read(name, default):
@@ -74,20 +97,39 @@ def _text(content):
 
 
 # ---- what the coordinator was reacting to -------------------------------------------------------------------------------------------------
+def _definition(m):
+    """True for a tool definition: Langfuse lists the tools a model call was offered in its input, after the chat, as tool messages with a dict as content."""
+    return m.get('role') == 'tool' and isinstance(m.get('content'), dict)
+
+
+def has_answer_agent(messages) -> bool:
+    """True when that model call was offered the answer_agent tool. A chat saved before the app had the answer agent was not."""
+    return any(_definition(m) and (m['content'].get('function') or {}).get('name') == 'answer_agent' for m in messages or [])
+
+
 def trigger_of(messages):
     """(kind, latest) for the LAST thing in the conversation the coordinator was given.
-    The system prompt and the tool definitions (tool messages with a dict as content) do not count: Langfuse lists the definitions after the chat."""
+    The system prompt and the tool definitions do not count (see _definition).
+    kind and latest: person_message / person_answer with the person's words; scout_report with its status; answer_report with True when the
+    answer agent returned words for the person and False when it did not; browser_answer with the browser's sentence; other with None."""
     for m in reversed(messages or []):
         role, content = m.get('role'), m.get('content')
-        if role == 'system' or (role == 'tool' and isinstance(content, dict)):
+        if role == 'system' or _definition(m):
             continue
         if role == 'user':
             return 'person_message', _text(content)
         if role == 'tool' and m.get('name') == 'ask_user':
             return 'person_answer', _text(content)
+        if role == 'tool' and m.get('name') == 'ask_browser':  # near me: the answer to the browser's position request
+            typed = typed_text(_text(content))
+            return ('person_answer', typed) if typed is not None else ('browser_answer', _text(content).strip())
         if role == 'tool' and m.get('name') == 'scout_agent':
             report = eval_core._parse(content)
             return 'scout_report', report.get('status') if isinstance(report, dict) else None
+        if role == 'tool' and m.get('name') == 'answer_agent':  # the app ends the turn when it holds words (RelayAnswer), so this is rare
+            result = eval_core._parse(content)
+            words = result.get('answer') if isinstance(result, dict) else None
+            return 'answer_report', isinstance(words, str) and bool(words.strip())
         return 'other', None  # an assistant message last: the coordinator is continuing its own turn
     return 'other', None
 
@@ -100,8 +142,14 @@ def action_of(output):
         if c.get('name') == 'scout_agent':
             return True, f'Called the scout agent: "{(c.get("args") or {}).get("request")}"'
     for c in calls:
+        if c.get('name') == 'answer_agent':
+            return False, f'Called the answer agent: "{(c.get("args") or {}).get("question")}"'
+    for c in calls:
         if c.get('name') == 'ask_user':
             return False, f'Asked the person: "{(c.get("args") or {}).get("question")}"'
+    for c in calls:
+        if c.get('name') == 'ask_browser':
+            return False, "Asked the person's browser for their position"
     if calls:
         return False, 'Called ' + ', '.join(str(c.get('name')) for c in calls)
     text = _text(output.get('content') or '').strip()
@@ -122,23 +170,36 @@ def pull_calls(session_id=None):
         kind, latest = trigger_of(inp)
         called, did = action_of(out)
         calls.append({'call_id': o['id'], 'session_id': o.get('sessionId'), 'time': o['startTime'], 'trigger': kind, 'latest': latest,
-                      'memory': render_memory(inp), 'did': did, 'called_scout': called})
+                      'memory': render_memory(inp), 'did': did, 'called_scout': called, 'answer_agent': has_answer_agent(inp)})
     return calls
 
 
 # ---- should it have called? ---------------------------------------------------------------------------------------------------------------
+def not_judged(call):
+    """True for an answer agent result without words: the coordinator is left to decide what to say, and this eval has no rule for that."""
+    return call['trigger'] == 'answer_report' and not call['latest']
+
+
 def expected_call(call, ask=None):
-    """(answer, source, critique): 'yes' or 'no' (None when the judge could not answer), who decided it, and why.
-    A scout report that just came back is decided by rule; a person's words are decided by the judge model."""
+    """(answer, source, critique): 'yes' or 'no' (None when the call is not judged or the judge could not answer), who decided it, and why.
+    A report that just came back is decided by rule; a person's words are decided by the judge model, with the rules of the app that made the
+    call (call['answer_agent']: was it offered the answer agent)."""
+    if not_judged(call):
+        return None, 'rule', 'The answer agent returned no words. What the coordinator should do then is not judged here.'
+    if call['trigger'] == 'answer_report':
+        return 'no', 'rule', ('The answer agent had just returned its words, and they are the reply to the person. A scout search is not expected here.')
     if call['trigger'] == 'scout_report':
         return 'no', 'rule', (f'The scout agent had just reported (status {call["latest"]}). The coordinator\'s job now is to relay it: ask the person the '
                               'question the scout agent needs answered, or tell them what was found, or what went wrong. A new scout search is not expected here.')
+    if call['trigger'] == 'browser_answer':
+        return 'yes', 'rule', (f'The browser had just answered the position request ("{call["latest"]}"). The coordinator must now call the scout agent again: '
+                               'it searches around the person when the position was allowed, or asks for the area and city in words when it was not.')
     if call['trigger'] not in ('person_message', 'person_answer'):
-        return None, 'rule', 'The conversation does not end with the person or the scout agent, so there is nothing to decide.'
-    prompt = judge_prompt()
+        return None, 'rule', 'The conversation does not end with the person or an agent, so there is nothing to decide.'
+    prompt, label = prompt_for(call.get('answer_agent'))
     read = (ask or eval_core._ask)(prompt.compile(memory=call['memory'], latest=call['latest'], trigger=call['trigger']))
     answer = str((read or {}).get('should_call_scout', '')).strip().lower()
-    return (answer if answer in ('yes', 'no') else None), f'judge {eval_core.MODEL}, prompt v{prompt.version}', (read or {}).get('critique')
+    return (answer if answer in ('yes', 'no') else None), f'judge {eval_core.MODEL}, prompt {label}', (read or {}).get('critique')
 
 
 def verdict_of(expected, called):
@@ -152,17 +213,21 @@ def verdict_of(expected, called):
 
 def judge(call, ask=None):
     expected, source, critique = expected_call(call, ask)
-    verdict, failure = verdict_of(expected, call['called_scout'])
+    verdict, failure = ('na', None) if not_judged(call) else verdict_of(expected, call['called_scout'])
     return {**call, 'expected': expected, 'source': source, 'critique': critique, 'verdict': verdict, 'failure_type': failure}
 
 
 def session_verdict(results):
-    """pass only when every coordinator model call passed; one fail fails the session; a call the judge could not answer makes it unknown."""
+    """pass only when every judged coordinator model call passed; one fail fails the session; a call the judge could not answer makes it
+    unknown. A call that is not judged (verdict na) does not count."""
     if not results:
         return 'no coordinator call'
-    if any(r['verdict'] == 'fail' for r in results):
+    judged = [r['verdict'] for r in results if r['verdict'] != 'na']
+    if 'fail' in judged:
         return 'fail'
-    return 'pass' if all(r['verdict'] == 'pass' for r in results) else 'unknown'
+    if not judged:
+        return 'does not apply'
+    return 'pass' if all(v == 'pass' for v in judged) else 'unknown'
 
 
 def run_session(session_id, ask=None):
@@ -172,8 +237,9 @@ def run_session(session_id, ask=None):
     merged.update({r['call_id']: r for r in results})
     _write('scout_call_results.json', sorted(merged.values(), key=lambda r: r['time']))
     sessions = _read('scout_call_sessions.json', {})
+    rules = sorted({r['answer_agent'] for r in results}, reverse=True) or [True]  # a chat that spans the app update used both prompts
     sessions[session_id] = {'verdict': session_verdict(results), 'calls': len(results), 'failed_calls': sum(r['verdict'] == 'fail' for r in results),
-                            'ran_at': time.time(), 'judge_model': eval_core.MODEL, 'prompt': f'v{judge_prompt().version}'}
+                            'ran_at': time.time(), 'judge_model': eval_core.MODEL, 'prompt': ' and '.join(prompt_for(r)[1] for r in rules)}
     _write('scout_call_sessions.json', sessions)
     return results
 
@@ -191,8 +257,9 @@ def run(session_ids, show=False):
         print(f'\n{verdict.upper():18} session {sid}  ({len(results)} coordinator model call(s))')
         for i, r in enumerate(results, 1):
             want = {'yes': 'should call', 'no': 'no call needed', None: 'undecided'}[r['expected']]
+            want = 'not judged' if r['verdict'] == 'na' else want
             print(f'   call {i}: {r["verdict"].upper():7} {r["failure_type"] or "":14} after {r["trigger"]:14} {want:15} {r["did"][:90]}')
-            if show or r['verdict'] != 'pass':
+            if show or r['verdict'] not in ('pass', 'na'):
                 print('      conversation:\n         ' + r['memory'].replace('\n', '\n         '))
                 print(f'      decided by {r["source"]}: {r["critique"]}')
     return summary

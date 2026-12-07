@@ -5,3 +5,7 @@ documentary/
 .playwright-mcp/
 CLAUDE_TEM_STORAGE/
 __pycache__/
+# another project kept in this folder, not part of this repo
+base-agents-strands/
+# a saved search made around a real device position: kept on this computer only
+evals suit/session_helpful/calibration_searches/s94a0f33b27db.json

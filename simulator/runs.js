@@ -1,7 +1,8 @@
 (() => {
 const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-const FILTERS = [['all', 'All'], ['happy', 'Happy flow'], ['ambiguity', 'Ambiguity'], ['edge', 'Edge cases'], ['passed', 'Passed'], ['failed', 'Failed'], ['error', 'Errored'], ['app', 'App chats']];
+const FILTERS = [['all', 'All'], ['happy', 'Happy flow'], ['ambiguity', 'Ambiguity'], ['edge', 'Edge cases'], ['routing', 'Coordinator routing'], ['passed', 'Passed'], ['failed', 'Failed'], ['error', 'Errored'], ['app', 'App chats']];
+const GROUPS = { happy: 'Happy flow', ambiguity: 'Ambiguity', edge: 'Edge case', routing: 'Coordinator routing', app: 'App chat' };
 let runs = [], filter = 'all', query = '';
 
 const kind = r => r.passed ? 'pass' : r.outcome === 'error' ? 'error' : 'fail';
@@ -41,7 +42,7 @@ function rows() {
     c5.append(el('span', label(r), 'badge ' + kind(r)));
     const held = (r.checks || []).filter(k => k.ok).length;
     if (r.chat_id) { const a = el('a', 'Open ', 'open'); a.href = '/chat/' + r.chat_id; a.append(el('span', '↗')); a.setAttribute('aria-label', `Open the chat of run ${no}: ${r.title}`); const t = el('a', 'Timeline', 'open'); t.href = '/timeline/' + r.chat_id; t.setAttribute('aria-label', `Open the timeline of run ${no}: ${r.title}`); const links = el('div', undefined, 'links'); links.append(a, t); c8.append(links); }
-    tr.append(c1, el('td', when(r.at)), c3, el('td', r.group === 'app' ? 'App chat' : r.group === 'happy' ? 'Happy flow' : r.group === 'edge' ? 'Edge case' : 'Ambiguity'), c5, el('td', `${held} / ${(r.checks || []).length}`), el('td', r.seconds != null ? r.seconds + ' s' : '-'), c8);
+    tr.append(c1, el('td', when(r.at)), c3, el('td', GROUPS[r.group] || r.group), c5, el('td', `${held} / ${(r.checks || []).length}`), el('td', r.seconds != null ? r.seconds + ' s' : '-'), c8);
     body.append(tr);
   });
 }

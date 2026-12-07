@@ -10,10 +10,10 @@ run_session(session_id)  pull, keep the first call, evaluate, and save in the fi
 Files in this folder: scout_calls.json (the calls), eval_results.json (one result per call), session_runs.json (when each session was evaluated),
 labels.json (the person's labels, never written here). Nothing is cached: every run asks the models again.
 """
-import base64, datetime, json, re, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, datetime, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
-from compare import compare
+from compare import compare, near_me
 from match import Matcher
 
 HERE = Path(__file__).parent
@@ -23,13 +23,74 @@ for _line in (HERE.parents[1] / 'Place_Discover_Negotiating-AGENT' / '.env').rea
     if '=' in _line and not _line.startswith('#'):
         _k, _v = _line.split('=', 1); ENV[_k.strip()] = _v.strip().strip('"\'')
 
-if ENV.get('GEMINI_API_KEY'):
-    URL, KEY, MODEL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', ENV['GEMINI_API_KEY'], ENV.get('JUDGE_MODEL', 'gemini-2.5-pro')
+
+
+def gemini_keys() -> list[tuple[str, str]]:
+    """(name, key) of every Gemini key a judge may use, in this order: the app's GEMINI_API_KEY, EVAL2_GEMINI_KEY, then each key in
+    EVAL_GEMINI_KEYS (comma-separated: keys of other accounts). The environment comes first, then the app's .env. A key is listed once."""
+    def value(name):
+        return (os.environ.get(name) or ENV.get(name) or '').strip()
+    found = [('GEMINI_API_KEY', value('GEMINI_API_KEY')), ('EVAL2_GEMINI_KEY', value('EVAL2_GEMINI_KEY'))]
+    found += [(f'EVAL_GEMINI_KEYS #{n}', k.strip()) for n, k in enumerate(value('EVAL_GEMINI_KEYS').split(','), 1)]
+    out, seen = [], set()
+    for name, key in found:
+        if key and key not in seen:
+            seen.add(key)
+            out.append((name, key))
+    return out
+
+
+class JudgeBusy(RuntimeError):
+    """Every judge key is at its daily limit (or lacks the model), or the model stays overloaded: run it again later."""
+
+
+def ask_gemini(body: dict, model: str, tries: int = 6) -> dict:
+    """POST `body` to Gemini's generateContent for `model` and return the JSON the model wrote (its thoughts left out).
+    Every judge key is used in turn (gemini_keys()): a key at its daily limit, or one whose account cannot use the model (404), is dropped;
+    a per-minute limit moves to the next key, with a short wait once every key has had its turn; an overloaded model is retried."""
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+    usable, last, limited = gemini_keys(), None, 0
+    for attempt in range(tries * 2):
+        if not usable:
+            raise JudgeBusy(f'every judge key is at its daily limit or cannot use {model}: {last}')
+        name, key = usable[0]
+        request = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-goog-api-key': key})
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:
+                data = json.load(response)
+            parts = data['candidates'][0]['content']['parts']
+            return json.loads(''.join(p.get('text', '') for p in parts if not p.get('thought')))
+        except urllib.error.HTTPError as error:
+            said = error.read().decode(errors='replace')
+            last = f'{name} {error.code}: {said[:300]}'
+            if (error.code == 429 and 'PerDay' in said) or error.code == 404:  # this key is done for today, or its account lacks the model
+                usable.pop(0)
+                continue
+            if error.code == 429:
+                usable.append(usable.pop(0))
+                limited += 1
+                if limited >= len(usable):
+                    time.sleep(20)
+                    limited = 0
+                continue
+            if error.code in (500, 503):
+                usable.append(usable.pop(0))
+                time.sleep(min(60, 10 * (attempt + 1)))
+                continue
+            raise
+        except (KeyError, IndexError, ValueError, TimeoutError, OSError) as error:
+            last = f'{type(error).__name__}: {str(error)[:160]}'
+            time.sleep(5)
+    raise JudgeBusy(f'the judge model did not answer ({last})')
+
+if ENV.get('GEMINI_API_KEY'):  # JUDGE_MODEL: the environment first, then the app's .env
+    URL, KEY, MODEL = ('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', ENV['GEMINI_API_KEY'],
+                       os.environ.get('JUDGE_MODEL') or ENV.get('JUDGE_MODEL', 'gemini-2.5-pro'))
 else:  # a different family from the scout agent's gpt-oss-120b
     URL, KEY, MODEL = 'https://api.groq.com/openai/v1/chat/completions', ENV['GROQ_API_KEY_2'], ENV.get('JUDGE_MODEL', 'qwen/qwen3.8-27b')
 LANGFUSE = (ENV.get('LANGFUSE_BASE_URL') or ENV.get('LANGFUSE_HOST')).rstrip('/')
 AUTH = 'Basic ' + base64.b64encode(f"{ENV['LANGFUSE_PUBLIC_KEY']}:{ENV['LANGFUSE_SECRET_KEY']}".encode()).decode()
-PROMPT_LABEL = 'draft'
+PROMPT_LABEL = os.environ.get('EVAL_PROMPT_LABEL') or 'draft'  # the Langfuse label the judges read; a trial label tests a changed prompt first
 _prompt = None
 _match_prompt = None
 _matcher = None
@@ -108,7 +169,8 @@ TURN_NAME = re.compile(r'^Turn (\d+) \((?:message|HITL answer)\): (.*)$')
 
 def list_sessions(environment='production'):
     """The chat sessions the app wrote to Langfuse under one environment, newest first:
-    [{id, title, turns, updated (epoch seconds), project_id}].
+    [{id, title, turns, updated (epoch seconds of the newest turn's start), ended (of the newest turn's end), open (turns not ended yet),
+      project_id, environment}].
 
     Reads no message text, only names: every chat turn has a root observation named "Turn 3 (HITL answer): <what the person typed>" (it has no
     session id itself) and a "Coordinator" observation in the same trace that carries the session id. The title is the text of the session's first turn."""
@@ -125,9 +187,14 @@ def list_sessions(environment='production'):
         sid = o.get('sessionId')
         if not sid:
             continue
-        s = sessions.setdefault(sid, {'id': sid, 'title': 'Session ' + sid[:8], 'turns': 0, 'updated': 0.0, 'project_id': o.get('projectId')})
+        s = sessions.setdefault(sid, {'id': sid, 'title': 'Session ' + sid[:8], 'turns': 0, 'updated': 0.0, 'ended': 0.0, 'open': 0,
+                                      'project_id': o.get('projectId'), 'environment': environment})
         s['turns'] += 1
         s['updated'] = max(s['updated'], _epoch(o['startTime']))
+        if o.get('endTime'):  # a turn that has ended; 'open' counts the ones still running (their trace is not complete yet)
+            s['ended'] = max(s['ended'], _epoch(o['endTime']))
+        else:
+            s['open'] += 1
         if o['traceId'] in first_typed:
             s['title'] = first_typed[o['traceId']]
     return sorted(sessions.values(), key=lambda s: s['updated'], reverse=True)
@@ -179,17 +246,24 @@ def pull_calls(session_id=None):
 
 
 def _ask(prompt):
+    """The judge's JSON answer. With Gemini it uses every judge key in turn (gemini_keys()): a key at its daily limit is skipped."""
     body = json.dumps({'model': MODEL, 'temperature': 0, 'messages': [{'role': 'user', 'content': prompt}]}).encode()
+    usable = (gemini_keys() if 'generativelanguage' in URL else []) or [('key', KEY)]
     for attempt in range(10):
         try:
-            req = urllib.request.Request(URL, body, {'Authorization': f'Bearer {KEY}', 'Content-Type': 'application/json', 'User-Agent': 'scout-eval/1.0'})
+            req = urllib.request.Request(URL, body, {'Authorization': f'Bearer {usable[0][1]}', 'Content-Type': 'application/json', 'User-Agent': 'scout-eval/1.0'})
             text = json.load(urllib.request.urlopen(req, timeout=120))['choices'][0]['message']['content']
             text = re.sub(r'<think>.*?</think>', '', text, flags=re.S)
             return json.loads(text[text.index('{'): text.rindex('}') + 1])
         except urllib.error.HTTPError as e:
-            if e.code == 429 and int(float(e.headers.get('retry-after') or 0)) > 120:  # a daily limit: waiting here would only look like a hang
-                raise RuntimeError(f'judge model limit reached, try again in {int(float(e.headers["retry-after"])) // 60 + 1} min')
+            said = e.read().decode(errors='replace') if e.code == 429 else ''
+            if e.code == 429 and ('PerDay' in said or int(float(e.headers.get('retry-after') or 0)) > 120):  # this key is done for today
+                usable.pop(0)
+                if not usable:
+                    raise RuntimeError(f'every judge key is at its daily limit ({MODEL})')
+                continue
             if e.code in (429, 500, 502, 503):
+                usable.append(usable.pop(0))  # the next key, after a short wait
                 time.sleep(min(60, 8 * (attempt + 1))); continue
             raise
         except ValueError:
@@ -232,10 +306,11 @@ def evaluate(calls, on_each=None):
     for c in calls:
         request = c['request'] if isinstance(c['request'], str) else json.dumps(c['request'], ensure_ascii=False)
         memory = c.get('memory')
-        read = _ask(prompt.compile(memory=memory)) if memory and c['report'] is not None else None
+        near = near_me(c['report'])  # nothing to compare, so no model is asked
+        read = _ask(prompt.compile(memory=memory)) if memory and c['report'] is not None and not near else None
         ref = {k: read.get(k) for k in ('business_type', 'area', 'city', 'missing')} if read else None
         verdict = compare(ref, c['report'], matcher())
-        if memory is None:
+        if memory is None and not near:
             verdict = {'verdict': 'unknown', 'failures': ['no_memory'], 'fields': {}, 'matched_by': {},
                        'notes': ["the coordinator's saved conversation for this call was not found in Langfuse"]}
         out.append({'observation_id': c['observation_id'], 'session_id': c['session_id'], 'time': c['time'], 'request': request, 'memory': memory, 'report': c['report'],

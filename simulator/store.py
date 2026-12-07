@@ -2,11 +2,14 @@
 import json
 import os
 import tempfile
+import threading
 from pathlib import Path
 
 DATA_DIR = Path(os.getenv('SIM_DATA_DIR') or Path(__file__).resolve().parent / 'data')
 MAX_BYTES = 2_000_000
 MAX_RUNS = 500
+_LOCK = threading.Lock()  # the pages read these files from other threads while runs are being saved
+_NOTES_LOCK = threading.Lock()
 
 
 def _dir() -> Path:
@@ -50,7 +53,9 @@ def delete_chat(chat_id: str) -> None:
 
 def _read(name: str, default):
     try:
-        return json.loads((DATA_DIR / name).read_text('utf-8'))
+        with _LOCK:
+            text = (DATA_DIR / name).read_text('utf-8')
+        return json.loads(text)
     except (OSError, ValueError):
         return default
 
@@ -60,7 +65,33 @@ def _write(name: str, data) -> None:
     fd, tmp = tempfile.mkstemp(dir=DATA_DIR, suffix='.tmp')
     with os.fdopen(fd, 'w', encoding='utf-8') as handle:
         json.dump(data, handle, ensure_ascii=False, indent=1)
-    os.replace(tmp, DATA_DIR / name)
+    with _LOCK:  # Windows refuses to replace a file while it is being read
+        os.replace(tmp, DATA_DIR / name)
+
+
+def load_notes() -> dict:
+    """The person's notes on the Evals page, session id -> text. A file that is there but cannot be read raises
+    (OSError or ValueError): treating it as empty would let the next save wipe every note."""
+    try:
+        with _LOCK:
+            text = (DATA_DIR / 'notes.json').read_text('utf-8')
+    except FileNotFoundError:
+        return {}
+    notes = json.loads(text)
+    if not isinstance(notes, dict):
+        raise ValueError('notes.json does not hold notes')
+    return notes
+
+
+def save_note(session_id: str, text: str) -> None:
+    """Save one session's note; a blank one removes it."""
+    with _NOTES_LOCK:  # two saves at once must not drop each other's note
+        notes = load_notes()
+        if text.strip():
+            notes[session_id] = text
+        else:
+            notes.pop(session_id, None)
+        _write('notes.json', notes)
 
 
 def load_results() -> dict:

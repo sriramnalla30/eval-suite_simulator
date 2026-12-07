@@ -10,6 +10,7 @@ coordinator's earlier messages, and what the scout agent reported, including the
   - asks_known   asks the person about something they already said (the area, the city, the type of place, or what they want)
   - no_results   comes after the search ran (or failed) but only says it is "prepared" instead of telling the person what was found or what went wrong
   - unhelpful    does nothing to move the person's request forward (empty, only an apology, a repeat)
+  - unanswered   (replies only) leaves out part of what the person asked, without saying it cannot answer that part ("best gym, and does it have parking?")
 It IS helpful when it asks a question about the same request (a preference, a cuisine, a budget), explains a wider search area, relays the
 question the scout agent needs answered, answers with the search results, or tells a person who did not ask for a place what it can do.
 A session PASSES only if every message passes.
@@ -50,6 +51,12 @@ QUESTIONS = {
 NO_RESULTS = ('no_results', "The CONVERSATION ends with the scout agent's search outcome. Does the COORDINATOR message only say that something is prepared, ready or "
                             'on its way, without telling the person what the search found (how many places or which places) or what went wrong?')
 
+# Asked for every reply (never for a question to the person): a reply can be useful and still skip part of what was asked.
+UNANSWERED = ('unanswered', 'Did the person ask, in the CONVERSATION, for something that the COORDINATOR message neither answers nor says it cannot answer (for example a '
+                            'second question about parking, prices or timings that the reply leaves out)? Answer no when the message gives what was asked, when a summary of '
+                            'the search results is all that a plain request to find places asked for, when it plainly says it cannot do or does not know that part, when it '
+                            'asks for what it needs before it can answer, or when it politely declines something outside the assistant\'s job.')
+
 # Asked on a shorter text, only the person's last message and the coordinator message: in a long conversation the full-text answer can miss that
 # the person said it just now. Its answer counts as `asks_known` (the higher of the two chances is used).
 ASKS_LAST = ('asks_known', 'Would the person find the COORDINATOR question pointless, because their own message already answers it?')
@@ -59,6 +66,7 @@ NOTES = {
     'asks_known': 'The coordinator asked for something the person had already said.',
     'no_results': 'The search had results (or a problem), but the reply did not tell the person what they were.',
     'unhelpful': 'The message does not help the person with what they asked.',
+    'unanswered': 'The reply left part of what the person asked unanswered, without saying so.',
 }
 
 
@@ -215,6 +223,8 @@ def relays_scout(memory, message):
 def judge(memory, kind, message, found=None):
     """-> {verdict, failures, notes, scores}. verdict: pass | fail | review. `found`: 'results' / 'problem' when the scout agent's search outcome is in the conversation."""
     questions = dict(QUESTIONS)
+    if kind == 'reply':
+        questions[UNANSWERED[0]] = UNANSWERED[1]
     if kind == 'reply' and found:
         questions[NO_RESULTS[0]] = NO_RESULTS[1]
     channel = 'a question the coordinator asked the person' if kind == 'ask' else "the coordinator's reply to the person"

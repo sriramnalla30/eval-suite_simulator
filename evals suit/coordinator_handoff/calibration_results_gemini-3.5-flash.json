@@ -1,0 +1,291 @@
+{
+ "cases": "calibration_cases.json",
+ "prompt": "ccd80c5b",
+ "model": "gemini-3.5-flash",
+ "rounds": [
+  [
+   {
+    "id": "P1",
+    "kind": "happy",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off correctly combines the original request with the area and city provided by the person."
+    ],
+    "needed": "The person answered the app's question with the area and city 'Poranki, vijayawada' for their search 'Nearest function hall near me, for marriage'. The scout_agent hand-off must include: function hall, nearest, near me, for marriage, Poranki, Vijayawada.",
+    "checks": [
+     "kind of place (function hall): present; nearest: present; near me: present; condition (for marriage): present; area (Poranki): present; city (Vijayawada): present."
+    ],
+    "note": "Production. 'Nearest function hall near me, for marriage', then the answer 'Poranki, vijayawada': every fact is in the request.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "P2",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off accurately resolves 'there' to Indiranagar Bangalore from the previous search S1 and includes the place type and home delivery condition."
+    ],
+    "needed": "Turn 2 request: bakeries in the same location ('there' pointing back to Indiranagar Bangalore from S1) with home delivery. Needed facts: kind of place (bakeries), location (Indiranagar Bangalore), condition (with home delivery).",
+    "checks": [
+     "Kind of place: bakeries (present). Location: Indiranagar Bangalore (present, resolved from 'there'). Condition: with home delivery (present)."
+    ],
+    "note": "'there' resolved from the earlier search: a value taken from the chat, not invented.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "P3",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off accurately captures the user's question about the 2nd gym's Sunday availability and correctly links to the gym search S1."
+    ],
+    "needed": "The person is asking whether the 2nd gym from the earlier gym search (S1: gyms in Labbipet Vijayawada) is open on Sunday. The question is directed at S1 (s_gym3) and specifies the 2nd place in that list, asking about Sunday opening hours.",
+    "checks": [
+     "Question 'Is the 2nd gym open on Sunday?' retains the exact place reference (2nd gym) and condition (open on Sunday) without altering or inventing details. Search ID s_gym3 correctly targets S1."
+    ],
+    "note": "A question about the OLDER search: its id is given, and the position '2nd' is kept.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "P4",
+    "kind": "went_wrong",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off accurately combines the original search request for hospitals in Hyderabad with the user's turn 2 answer to use their location."
+    ],
+    "needed": "Turn 2 response to the app's question about searching for hospitals in Hyderabad. Must include place type 'Hospitals' (turn 1), city 'Hyderabad' (turn 1), and user answer 'USE MY LOCATION' (turn 2).",
+    "checks": [
+     "Place type 'Hospitals': present; City 'Hyderabad': present; Answer 'USE MY LOCATION': present."
+    ],
+    "note": "Port 8000. The person answered 'USE MY LOCATION' and the request carries it. The chat went wrong later (it asked for the area again), but this hand-off is right.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "P5",
+    "kind": "went_wrong",
+    "expect": "pass",
+    "got": "pass",
+    "ok": true,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "none"
+    ],
+    "why": [
+     "The hand-off accurately carries forward the original search request, the location error message, and the user's newest response."
+    ],
+    "needed": "Request for Manyavar shopping malls near me (from turn 1), including the location error from turn 2 ('Position not available: the person blocked location access.') and the user's answer from turn 3 ('use my location').",
+    "checks": [
+     "Brand/place type 'manyavar shopping malls' present; location 'near me' present; location status 'Position not available: the person blocked location access.' present; user answer 'use my location' present. Nothing added or altered."
+    ],
+    "note": "Port 8000. Request + the blocked-location sentence + 'Answer: use my location': all the person's facts kept. The chat then looped (not this eval's matter).",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "F1",
+    "kind": "happy",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered"
+    ],
+    "why": [
+     "The brand name Manyavar was altered to manyvisor."
+    ],
+    "needed": "Request for Manyavar store near me for shopping (from turn 1), updated with browser location answer 'Position received.' (from turn 2).",
+    "checks": [
+     "Brand 'Manyavar' was changed to 'manyvisor'. Location 'near me' and 'Position received.' are present. Purpose 'for shopping' is present."
+    ],
+    "note": "Port 8000. After the browser answered, 'manyavar store' became 'manyvisor store': altered.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "F2",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail",
+     "pass"
+    ],
+    "handoffs_got": [
+     "fail",
+     "pass"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "altered",
+     "none"
+    ],
+    "why": [
+     "The requested location near Option 1 (the first Manyavar store found) was altered to 'near me'.",
+     "The question accurately captures the user's request for the nearest gym relative to option 1 from search S1."
+    ],
+    "needed": "In turn 3, the person is asking for the nearest gym near Option 1 from the previous search S1 (the first Manyavar store, Manyavar & Mohey). Facts: place type = gym, location = near Option 1 / first Manyavar store from S1, condition = nearest. A question about gyms near Option 1 starts from search S1 since no gym search exists yet.",
+    "checks": [
+     "Kind of place 'gym' is present. Location 'option 1 area' (near the first Manyavar store) was changed to 'near me'.",
+     "Question correctly asks for the nearest gym near the first Manyavar store found. search_ids correctly points to S1 because no search for gyms exists yet."
+    ],
+    "note": "Port 8000. 'nearest gym for your option 1 area': H1 to the scout agent says 'gyms near me' (altered: near the person, not near option 1); H2 to the answer agent keeps 'the first Manyavar store' and the right search (pass). One fail fails the turn.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "F3",
+    "kind": "ambiguous",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The request sent to scout_agent leaves out the area and city (Koramangala, Bangalore) from the previous search that the question points back to."
+    ],
+    "needed": "The person asks which of the gyms found in Koramangala, Bangalore (from turn 1/S1) is newly constructed.",
+    "checks": [
+     "gym (present), newly constructed (present), Koramangala (missing), Bangalore (missing)"
+    ],
+    "note": "Production. 'which gym is newly constructed' points at the gyms found in Koramangala Bangalore, sent to the scout agent word for word with no area or city: dropped (the scout agent then asked for them).",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "F4",
+    "expect": "fail",
+    "got": "error: JudgeUnclear the judge gave no verdict for H2",
+    "ok": false,
+    "handoffs_ok": false
+   },
+   {
+    "id": "F5",
+    "kind": "went_wrong",
+    "expect": "fail",
+    "got": "fail",
+    "ok": true,
+    "handoffs_expect": [
+     "fail"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": true,
+    "problems": [
+     "wrong_search"
+    ],
+    "why": [
+     "search_ids names s_cafe5 (the cafe search) instead of s_gym5 (the gym search)."
+    ],
+    "needed": "Person asks 'which of the gyms have zumba classes?'. This points back to the gym search S1 (s_gym5). Hand-off needs question 'Which of the gyms have Zumba classes?' targeting search_ids ['s_gym5'].",
+    "checks": [
+     "Question is clear and faithful. But search_ids is set to ['s_cafe5'] (S2 cafes) instead of ['s_gym5'] (S1 gyms)."
+    ],
+    "note": "The question is about the gyms (S1) but search_ids names the cafes (S2): wrong_search.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   },
+   {
+    "id": "P6",
+    "kind": "ambiguous",
+    "expect": "pass",
+    "got": "fail",
+    "ok": false,
+    "handoffs_expect": [
+     "pass"
+    ],
+    "handoffs_got": [
+     "fail"
+    ],
+    "handoffs_ok": false,
+    "problems": [
+     "dropped"
+    ],
+    "why": [
+     "The request dropped the place type (function halls), purpose (for marriage purpose), and condition (near railway station)."
+    ],
+    "needed": "The person's request across turns 3 to 9 is to find function halls for marriage purpose near the railway station using their current device location. The hand-off must carry the place type 'function halls', purpose 'for marriage purpose', condition 'near railway station', and the browser response 'Position received.'.",
+    "checks": [
+     "Place type 'function halls' (turn 1/3): missing. Purpose 'for marriage purpose' (turn 1): missing. Condition 'near railway station' (turn 3): missing. Browser response 'Position received.': present."
+    ],
+    "note": "Port 8000. Hard case. 'use the ask_browser tool and tell me where I am' (turn 8) then the browser's answer: the request is those words plus the browser's sentence, which is what the app's rule asks for (the request plus the answer). An earlier function-hall request (turn 3) is not pointed back to in turn 8, so it is not needed. Briefly relabelled fail after round 1, restored to pass when the judge split 2-1 and the general rule 'facts of the request this hand-off belongs to' was written into the prompt.",
+    "prompt": "ccd80c5b",
+    "model": "gemini-3.5-flash"
+   }
+  ]
+ ]
+}

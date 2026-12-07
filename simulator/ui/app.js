@@ -3,10 +3,12 @@ const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const EXAMPLES = ['I want gyms in Koramangala Bangalore', 'Find cafes in Indiranagar', 'Best pharmacies near me', 'Hospitals in Hyderabad'];
 const newId = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(16).slice(2));
-let threadId = newId(), waiting = false, busy = false, typingEl = null, locked = false;
+let threadId = newId(), waiting = false, busy = false, typingEl = null, locked = false, locating = null;  // locating: the open "asking your device" card
 // Live events are revealed one at a time so a person can follow them; reopening a saved chat skips the pacing.
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PAUSE = { thought: 900, tool_call: 1100, tool_result: 1100, sub: 950, interrupt: 300, message: 300, error: 300, done: 0 };
+const PAUSE = { thought: 900, tool_call: 1100, tool_result: 1100, sub: 950, interrupt: 300, browser: 300, message: 300, error: 300, done: 0 };
+// "Near me": the coordinator asks the browser for the position. Chrome's own timeout starts only after the person taps Allow, so the page keeps its own clock.
+const LOCATE_BUTTON_MS = 10000, LOCATE_WAIT_MS = 12000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let live = false, queue = [], draining = null;
 
@@ -125,10 +127,11 @@ function addResult(data) {
   const card = el('div', undefined, 'result' + (failed ? ' warn' : ''));
   card.append(el('div', failed ? 'scout agent could not finish' : 'arguments ready for the search tool', 'tag'), el('h3', failed ? 'Search request' : a.query));
   if (failed) card.append(el('p', data.problem || 'Unknown problem.', 'problem'));
-  card.append(kvRow('business', data.business_type || '-'), kvRow('area', data.area || '-'), kvRow('city', data.city || '-'));
+  const near = data.use_device_location || a.pin === 'device';  // a search around the person's own position: the numbers are never shown
+  card.append(kvRow('business', data.business_type || '-'), kvRow('area', data.area || (near ? 'around you' : '-')), kvRow('city', data.city || (near ? 'where you are' : '-')));
   if (!failed) {
     card.append(el('div', 'tool arguments', 'args-title'), el('pre', JSON.stringify(a, null, 2), 'args'));
-    const parts = ['gmaps', '-fast-mode', '-json', '-c 1', `-geo "${a.lat},${a.lng}"`];
+    const parts = ['gmaps', '-fast-mode', '-json', '-c 1', `-geo "${near ? 'your position' : a.lat + ',' + a.lng}"`];
     if (a.radius_m != null) parts.push('-radius ' + a.radius_m);
     if (a.lang && a.lang !== 'en') parts.push('-lang ' + a.lang);
     parts.push('-input q.txt');
@@ -139,13 +142,35 @@ function addResult(data) {
 
 function short(value, n = 150) { const s = typeof value === 'string' ? value : JSON.stringify(value); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 // "Coordinator is thinking": a running timeline of decisions in plain words. The newest item pulses until the next one arrives.
-const FIELD_NAMES = { business_type: 'the type of place', area: 'the area', city: 'the city' };
+const FIELD_NAMES = { business_type: 'the type of place', area: 'the area', city: 'the city', location: 'where you are' };
 const THINK_IDLE = 'Send a message and the coordinator\'s decisions show up here, step by step.';
+let askingStep = null;  // the timeline line for "asking your device": it changes when the device answers
+let waitingStep = null;  // the timeline line for a question to the person: it changes when they answer
 function think(title, detail, cls) {
   const list = $('#think'); list.querySelectorAll('li.idle').forEach(li => li.remove());
   list.querySelectorAll('li.active').forEach(li => li.classList.remove('active'));
   const li = el('li', undefined, 'active ' + (cls || '')); li.append(el('i'));
   const d = el('div'); d.append(el('b', title)); if (detail) d.append(el('span', detail)); li.append(d); list.append(li); list.scrollTop = list.scrollHeight;
+  return li;
+}
+// Change a line that is already in the timeline (title, detail, and whether it still looks like a question to the person).
+function stepText(li, title, detail, cls) {
+  const d = li.querySelector('div'); if (!d) return;
+  if (title !== undefined) d.querySelector('b').textContent = title;
+  if (detail !== undefined) { let s = d.querySelector('span'); if (!s) { s = el('span'); d.append(s); } s.textContent = detail; }
+  if (cls !== undefined) li.classList.toggle('ask', cls === 'ask');
+}
+// What the person did, in words, from the one sentence the coordinator got back (never the position itself).
+function deviceOutcome(sentence) {
+  const s = String(sentence || '');
+  if (s.startsWith('Position received')) return ['You allowed your location', 'The search runs around you. The position is used for this search only.'];
+  if (s.startsWith('The person typed instead')) return ['You typed the place instead', short(s.slice('The person typed instead: '.length).replace(/\.$/, ''), 80)];
+  if (s.includes('blocked')) return ['Location is blocked for this site', 'I\'ll ask for the area and city in words'];
+  return ['Your device did not share a location', 'I\'ll ask for the area and city in words'];
+}
+function answeredDevice(sentence) {
+  const [title, detail] = deviceOutcome(sentence);
+  if (askingStep) { stepText(askingStep, title, detail, ''); askingStep.classList.remove('active'); askingStep = null; } else think(title, detail);
 }
 function thinkDone() { $('#think').querySelectorAll('li.active').forEach(li => li.classList.remove('active')); }
 function thinkReset() { const li = el('li', undefined, 'idle'); li.append(el('i')); const d = el('div'); d.append(el('span', THINK_IDLE)); li.append(d); $('#think').replaceChildren(li); }
@@ -153,11 +178,12 @@ function thinkReset() { const li = el('li', undefined, 'idle'); li.append(el('i'
 function explainCall(ev) {
   if (ev.name === 'scout_agent') return ['I\'ll ask the scout agent what the search tool needs', short(ev.args.request, 140)];
   if (ev.name === 'ask_user') return ['The scout agent needs more from you, so I\'m asking you', short(ev.args.question, 140)];
+  if (ev.name === 'ask_browser') return ['Asking your device where you are', 'you decide: Allow or Block'];
   return [`Calling ${ev.name}`, short(ev.args, 120)];
 }
 function explainScout(data) {
   if (data.status === 'ready') return ['Scout agent says it is ready and built the search arguments', data.args && data.args.query];
-  if (data.status === 'needs_input') return ['Scout agent says it is missing ' + ((data.missing || []).map(m => FIELD_NAMES[m] || m).join(' and ') || 'a detail'), 'I\'ll relay its question to you'];
+  if (data.status === 'needs_input') return ['Scout agent says it is missing ' + ((data.missing || []).map(m => FIELD_NAMES[m] || m).join(' and ') || 'a detail'), (data.missing || []).join() === 'location' ? 'I\'ll ask your device' : 'I\'ll relay its question to you'];
   return ['Scout agent could not finish', data.problem];
 }
 
@@ -166,20 +192,28 @@ function handle(ev) {
     case 'thought':
       think(ev.text, undefined, 'note'); break;
     case 'tool_call': {
-      const [title, detail] = explainCall(ev); think(title, detail, ev.name === 'ask_user' ? 'ask' : ''); break;
+      const [title, detail] = explainCall(ev); const line = think(title, detail, ev.name === 'ask_user' || ev.name === 'ask_browser' ? 'ask' : '');
+      if (ev.name === 'ask_browser') askingStep = line;
+      break;
     }
     case 'tool_result':
       if (ev.name === 'scout_agent' && ev.data && typeof ev.data === 'object') {
         const [title, detail] = explainScout(ev.data); think(title, detail, ev.data.status === 'failed' ? 'bad' : '');
         if (ev.data.status !== 'needs_input') addResult(ev.data);
       } else if (ev.name === 'ask_user') think('Got your answer', short(ev.data, 100));
+      else if (ev.name === 'ask_browser') answeredDevice(ev.data);
       break;
     case 'sub':
-      if (ev.kind === 'tool_call') think('Scout agent is looking up the map pin', (ev.args.area ? `${ev.args.area}, ${ev.args.city}` : short(ev.args, 100)));
+      if (ev.kind === 'tool_call' && ev.name === 'search_places' && ev.args.pin === 'device') think('Scout agent is searching Google Maps around you', ev.args.query);
+      else if (ev.kind === 'tool_call') think('Scout agent is looking up the map pin', (ev.args.area ? `${ev.args.area}, ${ev.args.city}` : short(ev.args, 100)));
       else if (ev.kind === 'tool_result' && /error/.test(ev.content || '')) think('Map lookup failed, trying again or asking', undefined, 'bad');
       break;
     case 'interrupt':
-      hideTyping(); waiting = true; think('Paused. Waiting for your answer', undefined, 'ask'); return addBot(ev.question, 'ask');
+      hideTyping(); waiting = true; waitingStep = think('Paused. Waiting for your answer', undefined, 'ask'); return addBot(ev.question, 'ask');
+    case 'browser':
+      hideTyping(); waiting = true;
+      if (askingStep) stepText(askingStep, undefined, 'waiting for you: Allow or Block', 'ask'); else askingStep = think('Asking your device where you are', 'waiting for you: Allow or Block', 'ask');
+      return askBrowser();
     case 'message':
       hideTyping(); think('Done. Replying to you'); thinkDone(); return addBot(ev.text);
     case 'error':
@@ -192,8 +226,8 @@ function handle(ev) {
 function setBusy(on) {
   busy = on; $('#send').disabled = on || locked; $('#input').disabled = on || locked;
   const hint = $('#composer-hint'); hint.hidden = !((waiting || locked) && !on);
-  hint.textContent = locked ? 'This chat has ended. Start a new chat to continue' : 'The coordinator is waiting for your answer';
-  $('#input').placeholder = locked ? 'Start a new chat to ask again…' : waiting ? 'Type your answer…' : 'Ask the coordinator to find a place…';
+  hint.textContent = locked ? 'This chat has ended. Start a new chat to continue' : locating ? 'Waiting for your device. You can also type the area and city' : 'The coordinator is waiting for your answer';
+  $('#input').placeholder = locked ? 'Start a new chat to ask again…' : locating ? 'Or type the area and city…' : waiting ? 'Type your answer…' : 'Ask the coordinator to find a place…';
   if (!on && !locked) $('#input').focus();
 }
 
@@ -213,12 +247,26 @@ async function drain() {
 
 async function send(text) {
   if (busy || locked || !text.trim()) return;
+  cancelLocating('You typed an answer instead.');
   record({ u: text }, text); renderHistory();
   addUser(text); $('#input').value = ''; autosize(); setBusy(true); showTyping();
-  if (waiting) think('You answered, so I\'m handing it back to the scout agent', short(text, 100));
+  if (waiting && waitingStep) { stepText(waitingStep, 'You answered, so I\'m handing it back to the scout agent', short(text, 100), ''); waitingStep.classList.remove('active'); waitingStep = null; }
+  else if (waiting) think('You answered, so I\'m handing it back to the scout agent', short(text, 100));
   else { thinkReset(); think('Reading your message', short(text, 120)); }
+  await stream({ thread_id: threadId, message: text });
+}
+
+// The answer to "where are you?": the position (or the reason there is none) travels next to the chat, never inside a message.
+async function answerBrowser(fields) {
+  while (busy) await sleep(60);  // the stream that asked is still finishing
+  if (locked) return;
+  setBusy(true); showTyping();
+  await stream({ thread_id: threadId, ...fields });
+}
+
+async function stream(body) {
   try {
-    const resp = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ thread_id: threadId, message: text }) });
+    const resp = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!resp.ok) { const e = await resp.json().catch(() => ({})); throw Error(e.error || 'The server rejected the message.'); }
     const reader = resp.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -231,8 +279,54 @@ async function send(text) {
   save(); renderHistory(); setBusy(false);
 }
 
+// ---- Asking the device (the coordinator's ask_browser)
+//  Level 1  Chrome answers by itself (Allow, or already allowed): the position is sent.
+//  Level 2  nothing yet after 10 s: a "Use my location" button; a tap asks Chrome again (a fresh 12 s wait for the device).
+//  Level 3  blocked, or the second try failed, or the person types: the scout agent asks for the area and city in words.
+function getPosition(waitMs) {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve({ error: 'unsupported' });
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ position: { lat: p.coords.latitude, lng: p.coords.longitude, accuracy_m: p.coords.accuracy } }),
+      e => resolve({ error: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable' }),
+      { enableHighAccuracy: false, timeout: waitMs, maximumAge: 120000 });
+  });
+}
+function cancelLocating(note) { if (locating) locating.cancel(note); }
+function addNote(text) { started(); const m = el('div', undefined, 'msg bot'); m.append(el('div', 'Coordinator', 'who'), el('div', text, 'bubble')); $('#thread').append(m); scrollDown(); }
+function askBrowser() {
+  cancelLocating();
+  if (!live) { addNote('I asked your device for your location.'); return Promise.resolve(); }  // a saved chat is shown again: nothing is asked
+  started();
+  const m = el('div', undefined, 'msg bot ask'), b = el('div', undefined, 'bubble');
+  const line = el('div', 'Asking your device where you are. Please tap Allow in the popup.'), note = el('div', 'Used for this search only. It is not saved.', 'loc-note');
+  const actions = el('div', undefined, 'loc-actions'), button = el('button', '📍 Use my location', 'chip loc-btn'); button.type = 'button'; button.hidden = true;
+  const tag = el('div', 'needs your location', 'tag'); actions.append(button); b.append(tag, line, note, actions);
+  m.append(el('div', 'Coordinator', 'who'), b); $('#thread').append(m); scrollDown();
+  let finished = false, tries = 0, timer = null;
+  const close = (text, label) => { finished = true; clearTimeout(timer); line.textContent = text; if (label) tag.textContent = label; button.hidden = true; note.hidden = true; locating = null; setBusy(busy); };
+  const done = (text, fields, label) => { if (finished) return; close(text, label); answerBrowser(fields); };
+  const showButton = why => { if (finished) return; button.hidden = false; button.disabled = false; line.textContent = why; scrollDown(); };
+  const attempt = async () => {
+    const mine = ++tries; button.disabled = true; clearTimeout(timer);
+    timer = setTimeout(() => showButton('Still waiting for your device. If no popup appeared, tap the button, or just type the area and city below.'), LOCATE_BUTTON_MS);
+    const got = await getPosition(LOCATE_WAIT_MS);
+    if (finished) return;
+    if (got.position) return done(`Got your location${got.position.accuracy_m ? ` (accurate to about ${Math.round(got.position.accuracy_m)} m)` : ''}. Searching around you.`, { location: got.position }, 'location shared');
+    if (mine !== tries) return;  // an older try that failed after the person tapped again: the newer one decides
+    if (got.error === 'denied' || got.error === 'unsupported') return done(got.error === 'denied' ? 'Location is blocked for this site, so I\'ll ask for the area and city instead.' : 'This browser cannot share a location, so I\'ll ask for the area and city instead.', { location_error: got.error }, got.error === 'denied' ? 'location blocked' : 'not shared');
+    if (mine >= 2) return done('Your device did not answer, so I\'ll ask for the area and city instead.', { location_error: got.error }, 'no answer');
+    showButton('Your device did not answer. Tap the button to try again, or just type the area and city below.');
+  };
+  button.addEventListener('click', attempt);
+  locating = { cancel: note => { if (!finished) close(note || 'Stopped asking your device.', 'typed instead'); } };
+  attempt(); setBusy(busy);
+  return Promise.resolve();
+}
+
 function autosize() { const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
 function clearScreen() {
+  cancelLocating(); askingStep = null; waitingStep = null;
   waiting = false; busy = false; locked = false; queue.length = 0; hideTyping();
   $('#thread').replaceChildren();
   $('.chatcol').classList.remove('started'); thinkReset();

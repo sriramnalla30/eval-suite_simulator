@@ -1,0 +1,75 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-02T03:14:39.871Z",
+   "kind": "message",
+   "said": "find manyavar stores near me show me only those andwhich three are nearer",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "manyavar stores near me",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "location"
+      ],
+      "question": null,
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask_device"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-12-02T03:14:48.830Z",
+   "kind": "device",
+   "said": "Position received.",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "manyvisor stores near me. Position received.",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "seed059851e0d",
+      "query": "manyvisor stores",
+      "area": null,
+      "city": null,
+      "count": 20,
+      "device": true
+     }
+    }
+   ],
+   "reply": "20 places were found near you. The top one is Fashion City - Vijayawada with a 4.9 rating from 778 reviews.",
+   "error": null
+  }
+ ],
+ "searches": {
+  "seed059851e0d": {
+   "id": "seed059851e0d",
+   "label": "S1",
+   "query": "manyvisor stores",
+   "area": null,
+   "city": null,
+   "count": 20,
+   "device": true,
+   "turn": 2,
+   "step": 0
+  }
+ },
+ "environment": "development"
+}

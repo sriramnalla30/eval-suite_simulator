@@ -1,0 +1,77 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-11-24T14:51:56.420Z",
+   "kind": "message",
+   "said": "I want gyms in Koramangala Bangalore",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "I want gyms in Koramangala Bangalore",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": null,
+      "search": "s401458bb8b82",
+      "query": "gyms in Koramangala Bangalore",
+      "area": "Koramangala",
+      "city": "Bangalore",
+      "count": 20,
+      "device": false
+     }
+    }
+   ],
+   "reply": "I found 20 gyms in Koramangala, Bangalore, and the best one is Live Fitness Gym with a 4.9 rating and 1,062 reviews.",
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-11-24T14:56:38.018Z",
+   "kind": "message",
+   "said": "i want to know which gym is newly constructed",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "i want to know which gym is newly constructed",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area",
+       "city"
+      ],
+      "question": "Please tell me the city and area you are interested in, e.g., \"gyms in Koramangala Bangalore\".",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Please tell me the city and area you are interested in, e.g., \"gyms in Koramangala Bangalore\"."
+    }
+   ],
+   "reply": null,
+   "error": null
+  }
+ ],
+ "searches": {
+  "s401458bb8b82": {
+   "id": "s401458bb8b82",
+   "label": "S1",
+   "query": "gyms in Koramangala Bangalore",
+   "area": "Koramangala",
+   "city": "Bangalore",
+   "count": 20,
+   "device": false,
+   "turn": 1,
+   "step": 0
+  }
+ },
+ "environment": "production"
+}

@@ -1,0 +1,61 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-12-03T03:20:11.330Z",
+   "kind": "message",
+   "said": "Find car service centres in Madhapur, Hyderabad, and recommend the best one based on customer ratings.",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "car service centres in Madhapur Hyderabad. Recommend the best one based on customer ratings.",
+     "relay": null,
+     "result": {
+      "status": "ready",
+      "missing": [],
+      "question": null,
+      "problem": null,
+      "ask_about": "Which car service centre has the highest customer rating?",
+      "search": "s0594fc1a137b",
+      "query": "car service centres in Madhapur Hyderabad",
+      "area": "Madhapur",
+      "city": "Hyderabad",
+      "count": 20,
+      "device": false
+     }
+    },
+    {
+     "type": "handoff",
+     "agent": "answer_agent",
+     "question": "Which car service centre has the highest customer rating?",
+     "search_ids": [
+      "s0594fc1a137b"
+     ],
+     "relay": "scout_agent",
+     "result": {
+      "status": "answered",
+      "answer": "VehicleFix Car Service Madhapur #1 – 5.0 stars (115 reviews) – phone 08019224740  \nOm Car Care #6 – 5.0 stars (36 reviews) – phone 07032456772  \nBoth have the top rating of 5.0 stars in the listed results.",
+      "search_again": null
+     }
+    }
+   ],
+   "reply": "VehicleFix Car Service Madhapur #1 – 5.0 stars (115 reviews) – phone 08019224740  \nOm Car Care #6 – 5.0 stars (36 reviews) – phone 07032456772  \nBoth have the top rating of 5.0 stars in the listed results.",
+   "error": null
+  }
+ ],
+ "searches": {
+  "s0594fc1a137b": {
+   "id": "s0594fc1a137b",
+   "label": "S1",
+   "query": "car service centres in Madhapur Hyderabad",
+   "area": "Madhapur",
+   "city": "Hyderabad",
+   "count": 20,
+   "device": false,
+   "turn": 1,
+   "step": 0
+  }
+ },
+ "environment": "development"
+}

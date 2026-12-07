@@ -3,12 +3,14 @@
     python server.py            ->  http://127.0.0.1:8100
 
 /            the test-case dashboard (5 happy-flow cases, 5 ambiguity cases), with Run all per group
+/api/batch   background runs of the routing cases, several at once, with the evals started after each (batch.py)
 /runs        every run in order, with totals; each row opens its saved chat (/chat/<id>)
 /timeline/<id> a saved chat as who-said-what steps, turn by turn
 /run/<id>    the chat page, an exact copy of the app's UI (ui/), with sim.js typing as the fake user
 /api/chat    forwarded to the app under test (APP_URL, default http://127.0.0.1:8000)
 /api/chats   the simulator's own history, so test chats never mix into the app's history
 """
+import asyncio
 import hashlib
 import json
 import os
@@ -17,7 +19,9 @@ import re
 import sys
 import threading
 import time
+import urllib.request
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -25,6 +29,7 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
+import batch
 import store
 
 HERE = Path(__file__).resolve().parent
@@ -73,8 +78,15 @@ async def no_store(request: Request, call_next):
 
 @app.get('/api/cases')
 def api_cases():
-    results = store.load_results()
-    return [{**case, 'last': results.get(case['id'])} for case in cases()]
+    results, out, files = store.load_results(), [], None
+    for case in cases():
+        row = {**case, 'last': results.get(case['id'])}
+        chat_id = (row['last'] or {}).get('chat_id')
+        if chat_id and case.get('expect', {}).get('route'):  # a background case: its card also shows the evals of that chat
+            files = files or _eval_files()
+            row['evals'] = [_eval_of(ev, chat_id, files) for ev in EVALS]
+        out.append(row)
+    return out
 
 
 @app.get('/api/app-status')
@@ -161,15 +173,15 @@ def judge(log: list) -> list[dict]:
             last = (e.get('data') or {}).get('status')
         elif e.get('type') == 'tool_call' and e.get('name') in ('scout_agent', 'parser_agent'):
             asked += 1
-        elif e.get('type') == 'interrupt':
+        elif e.get('type') in ('interrupt', 'browser'):  # a question in words, or the request for the person's position
             heard, last = heard and last == 'needs_input', None
-    final = [e for e in evs if e.get('type') in ('message', 'interrupt')]
+    final = [e for e in evs if e.get('type') in ('message', 'interrupt', 'browser')]
     reports = [(e.get('data') or {}).get('status') for e in evs if scout(e)]
-    ended = bool(final) and (final[-1]['type'] == 'interrupt' or (bool(reports) and reports[-1] == 'ready'))
+    ended = bool(final) and (final[-1]['type'] in ('interrupt', 'browser') or (bool(reports) and reports[-1] == 'ready'))
     return [{'ok': error is None, 'label': 'The coordinator answered without an error', 'detail': error and str(error.get('message', ''))[:80]},
             {'ok': asked > 0, 'label': 'The scout agent was asked'},
-            {'ok': heard, 'label': 'Every question to the person came from the scout agent'},
-            {'ok': ended, 'label': 'The chat ended with a ready scout report or a question to the person'}]
+            {'ok': heard, 'label': 'Every question to the person, and every request for their location, came from the scout agent'},
+            {'ok': ended, 'label': 'The chat ended with a ready scout report, a question to the person, or a request for their location'}]
 
 
 @app.get('/api/app-runs')
@@ -306,8 +318,15 @@ async def eval_scout_fields_label(request: Request):
 HANDOFF_DIR = HERE.parent / 'evals suit' / 'coordinator_handoff'
 ASK_DIR = HERE.parent / 'evals suit' / 'coordinator_ask'
 SCOUT_CALL_DIR = HERE.parent / 'evals suit' / 'coordinator_scout_call'
-EVAL_QUEUE: queue.Queue = queue.Queue()
+NEAR_ME_DIR = HERE.parent / 'evals suit' / 'scout_near_me'
+BROWSER_DIR = HERE.parent / 'evals suit' / 'coordinator_browser'
+ANSWER_CALL_DIR = HERE.parent / 'evals suit' / 'coordinator_answer_call'
+HELPFUL_DIR = HERE.parent / 'evals suit' / 'session_helpful'  # Eval 2 since 3 Dec 2026: the whole chat, one verdict per session (coordinator_ask was the per-message one)
+EVAL_QUEUE: queue.Queue = queue.Queue()  # the lane of the evals that share the judge model of the app's .env (1, 3, 4, 5, 7)
+# Each lane runs one eval at a time, and the lanes run side by side: a judge model that is busy or at its limit holds back only its own lane.
+EVAL_LANES: dict[str, queue.Queue] = {'rules': queue.Queue(), 'own_judge': queue.Queue(), 'handoff_judge': queue.Queue()}  # rule-only evals (no model); evals with their own judge (2)
 EVAL_STATE: dict[str, str] = {}  # 'eval id:session id' -> 'queued' | 'running' | 'error: ...'; absent when idle
+EVAL_ERRORS: dict[str, tuple[float, int]] = {}  # 'eval id:session id' -> (when its last run failed, how many runs in a row failed)
 
 
 def _read_in(folder: Path, name: str, default):
@@ -337,10 +356,32 @@ def _run_scout_call(sid: str):
     scout_call_eval.run_session(sid)
 
 
+def _run_near_me(sid: str):
+    import near_me_eval
+    near_me_eval.run_session(sid)
+
+
+def _run_ask_browser(sid: str):
+    import ask_browser_eval
+    ask_browser_eval.run_session(sid)
+
+
+def _run_answer_call(sid: str):
+    import answer_call_eval
+    answer_call_eval.run_session(sid)
+
+
+def _run_helpful(sid: str):
+    import helpful_eval
+    helpful_eval.run_session(sid)
+
+
 def _verdict(calls: list[dict]) -> str:
     verdicts = {c['verdict'] for c in calls}
     if not calls:
         return 'no_calls'
+    if verdicts == {'na'}:
+        return 'na'
     # a pass needs every call checked: one call without a result keeps the session at "unknown"
     return 'fail' if 'fail' in verdicts else 'review' if 'review' in verdicts else 'unknown' if 'unknown' in verdicts else 'pass'
 
@@ -366,18 +407,37 @@ def _items_scout_fields(calls: list[dict]) -> list[dict]:
     return items
 
 
+HANDOFF_PROBLEMS = {'dropped': 'left something out', 'altered': 'changed', 'invented': 'added something', 'stale': 'kept an old value', 'wrong_search': 'wrong search'}
+AGENT_NAMES = {'scout_agent': 'Scout agent', 'answer_agent': 'Answer agent'}
+
+
 def _items_handoff(calls: list[dict]) -> list[dict]:
+    """Eval 3: one card per turn that had a hand-off, in the order of the chat. A card shows what the person said and each hand-off the
+    Coordinator wrote, with its verdict; why it failed is shown, why it passed is folded away (the page draws it, kind "turn")."""
     items = []
-    for i, c in enumerate(calls, 1):
-        items.append({'verdict': c['verdict'], 'heading': f'Call {i}' + (f' ({c["failure_type"]})' if c.get('failure_type') not in (None, 'none') else ''),
-                      'label': 'Request the coordinator wrote', 'text': c['request'], 'lines': [], 'memory': c.get('memory'),
-                      'why': [c['critique']] if c.get('critique') else []})
+    for c in sorted((c for c in calls if isinstance(c.get('turn'), int)), key=lambda c: c['turn']):  # results of the old version have no turn
+        said = {'answer': "The person answered the app's question", 'device': "The person's device answered the location request"}.get(c.get('kind'), 'The person wrote')
+        handoffs = [{'to': AGENT_NAMES.get(h['agent'], h['agent']), 'text': h.get('text') or '', 'verdict': h['verdict'],
+                     'problem': HANDOFF_PROBLEMS.get(h.get('problem')) if h.get('problem') not in (None, 'none') else None, 'why': h.get('why') or '',
+                     'search': ', '.join(h.get('searches') or []) if h['agent'] == 'answer_agent' else None,
+                     'search_note': 'left out: the newest search' if h['agent'] == 'answer_agent' and not h.get('search_ids') else None}
+                    for h in c.get('handoffs') or []]
+        relays = [f"The app passed the {'answer' if r.get('from') == 'answer_agent' else 'scout'} agent's own "
+                  f"{'request' if r.get('from') == 'answer_agent' else 'question'} to the {'scout' if r.get('agent') == 'scout_agent' else 'answer'} agent: \"{r.get('text')}\""
+                  for r in c.get('relays') or []]
+        failed = [h for h in handoffs if h['verdict'] == 'fail']
+        items.append({'kind': 'turn', 'turn': c['turn'], 'verdict': c['verdict'], 'said_label': said, 'said': c.get('said') or '', 'handoffs': handoffs, 'relays': relays,
+                      'needed': c.get('needed') or '', 'memory': c.get('memory'), 'memory_label': 'What the judge read for this turn',
+                      # the shape every eval's drawer item has, for anything that does not draw turn cards
+                      'heading': f'Turn {c["turn"]}', 'label': said, 'text': c.get('said') or '',
+                      'lines': [f'{h["to"]}: "{h["text"]}" · {h["verdict"]}' for h in handoffs], 'why': [h['why'] for h in failed]})
     return items
 
 
 def _items_ask(calls: list[dict]) -> list[dict]:
     """One drawer item per message the coordinator sent to the person."""
-    names = {'off_topic': 'about something else', 'asks_known': 'asks what the person already said', 'unhelpful': 'does not help', 'no_results': 'does not show the results'}
+    names = {'off_topic': 'about something else', 'asks_known': 'asks what the person already said', 'unhelpful': 'does not help', 'no_results': 'does not show the results',
+             'unanswered': 'leaves part of the request unanswered'}
     heads = {'ask': 'Question to the person', 'reply': 'Reply to the person'}
     items = []
     for c in calls:
@@ -392,14 +452,36 @@ def _items_ask(calls: list[dict]) -> list[dict]:
     return items
 
 
+def _items_helpful(calls: list[dict]) -> list[dict]:
+    """Eval 2 has one result per session: the judge's verdict on the whole chat, its problems turn by turn, and what it read."""
+    names = {'wrong': 'wrong', 'incomplete': 'incomplete', 'invented': 'invented', 'off_request': 'not what was asked', 'asks_known': 'asks what was already said',
+             'unhelpful': 'unhelpful'}
+    items = []
+    for c in calls:
+        kinds = sorted({p['type'] for p in c.get('problems') or []})
+        lines = [f'Turn {p["turn"]} · {names.get(p["type"], p["type"])}: {p["what"]}' for p in c.get('problems') or []]
+        lines.append(f'{c.get("turns", 0)} turns · judge {c.get("judge_model")} · prompt {c.get("prompt")}' + (f' · {c["environment"]}' if c.get('environment') else ''))
+        items.append({'verdict': c['verdict'], 'heading': 'The whole chat' + (f' ({", ".join(names.get(k, k) for k in kinds)})' if kinds else ''),
+                      'label': "The judge's critique", 'text': c.get('critique') or '', 'lines': lines,
+                      'why': ['Checked: ' + x for x in c.get('checks') or []],  # the judge's working: what it compared with the data
+                      'memory': c.get('conversation'), 'memory_label': 'What the judge read: the conversation as the person saw it, and the data behind every list'})
+    return items
+
+
 def _items_scout_call(calls: list[dict]) -> list[dict]:
     """One drawer item per coordinator model call: what it was reacting to, whether it should have called the scout agent, and what it did."""
-    reacting = {'person_message': "the person's message", 'person_answer': "the person's answer to a question", 'scout_report': "the scout agent's report"}
+    reacting = {'person_message': "the person's message", 'person_answer': "the person's answer to a question or to the location request", 'scout_report': "the scout agent's report",
+                'browser_answer': "the browser's answer to the location request", 'answer_report': "the answer agent's result"}
     names = {'not_called': 'did not call the scout agent', 'called_wrongly': 'called the scout agent when it should not'}
     items = []
     for i, c in enumerate(calls, 1):
-        latest = f'status {c["latest"]}' if c['trigger'] == 'scout_report' else f'"{c["latest"]}"'
-        should = {'yes': 'Yes', 'no': 'No'}.get(c.get('expected'), 'Could not be decided')
+        if c['trigger'] == 'scout_report':
+            latest = f'status {c["latest"]}'
+        elif c['trigger'] == 'answer_report':
+            latest = 'an answer' if c['latest'] else 'no answer'
+        else:
+            latest = f'"{c["latest"]}"'
+        should = {'yes': 'Yes', 'no': 'No'}.get(c.get('expected'), 'Not judged' if c['verdict'] == 'na' else 'Could not be decided')
         by = 'by rule' if c.get('source') == 'rule' else 'by the judge model'
         fails = f' ({names.get(c["failure_type"], c["failure_type"])})' if c.get('failure_type') not in (None, 'none') else ''
         items.append({'verdict': c['verdict'], 'heading': f'Model call {i}{fails}', 'label': 'What the coordinator did', 'text': c['did'],
@@ -410,31 +492,122 @@ def _items_scout_call(calls: list[dict]) -> list[dict]:
     return items
 
 
+def _items_near_me(calls: list[dict]) -> list[dict]:
+    """One drawer item per message the person sent that reached the scout agent: what the person asked for, and which path the scout took."""
+    names = {'missed_near_me': 'did not ask for the location', 'false_near_me': 'went for the device location'}
+    items = []
+    for c in calls:
+        r, near = c.get('report'), c.get('near_me')
+        heading = f'Message {c["request_no"]}' + {'yes': ': near-me request', 'no': ': not a near-me request'}.get(near, '')
+        if c.get('failure_type') not in (None, 'none'):
+            heading += f' ({names.get(c["failure_type"], c["failure_type"])})'
+        lines = ['Did the person ask for places near them? ' + {'yes': 'Yes (judge model)', 'no': 'No (judge model)'}.get(near, 'Not checked'),
+                 f'Did the scout agent take the near-me path? {"Yes" if c.get("scout_near_me") else "No"} (read from its report)',
+                 ('Scout agent reported: %s · business_type %s · area %s · city %s · missing %s · use_device_location %s'
+                  % (r.get('status'), _val(r.get('business_type')), _val(r.get('area')), _val(r.get('city')), _val(r.get('missing')), _val(r.get('use_device_location'))))
+                 if r else 'The scout agent returned no report (it failed before answering).']
+        items.append({'verdict': c['verdict'], 'heading': heading, 'label': 'Message the coordinator sent to the scout agent', 'text': c['request'], 'lines': lines,
+                      'why': [t for t in (c.get('why'), c.get('critique')) if t], 'memory': c.get('memory'), 'memory_label': "The conversation the judge read (only the person's side)"})
+    return items
+
+
+def _items_ask_browser(calls: list[dict]) -> list[dict]:
+    """One drawer item per step where the scout agent asked for the location (and one for a second browser request in the same message)."""
+    names = {'browser_not_asked': 'did not ask the browser', 'browser_asked_twice': 'asked the browser twice'}
+    items = []
+    for c in calls:
+        r = c.get('report')
+        fails = f' ({names.get(c["failure_type"], c["failure_type"])})' if c.get('failure_type') not in (None, 'none') else ''
+        lines = [f'The scout agent had just reported: {r.get("status")} · business_type {_val(r.get("business_type"))} · missing {_val(r.get("missing"))}'] if r else []
+        lines.append(f'Did it call ask_browser? {"Yes" if c["asked_browser"] else "No"} (read from the Langfuse trace, no judge model)')
+        if c.get('tries', 1) > 1:
+            lines.append(f'The model was tried {c["tries"]} times at this step; the last answer is the one checked')
+        items.append({'verdict': c['verdict'], 'heading': f'Message {c["request_no"]}{fails}', 'label': 'What the coordinator did', 'text': c['did'], 'lines': lines,
+                      'why': [c['why']] if c.get('why') else [], 'memory': c.get('memory'), 'memory_label': 'The conversation the coordinator had at that moment'})
+    return items
+
+
+def _items_answer_call(calls: list[dict]) -> list[dict]:
+    """One drawer item per coordinator model call: what it was reacting to, whether it should have called the answer agent, and what it did."""
+    reacting = {'person_message': "the person's message", 'person_answer': "the person's answer to a question or to the location request", 'scout_report': "the scout agent's report",
+                'browser_answer': "the browser's answer to the location request", 'answer_report': "the answer agent's result"}
+    names = {'not_called': 'did not call the answer agent', 'called_wrongly': 'called the answer agent when it should not'}
+    items = []
+    for i, c in enumerate(calls, 1):
+        trigger, latest = c['trigger'], c.get('latest')
+        if trigger == 'scout_report':
+            latest = f'status {latest}'
+        elif trigger == 'answer_report':
+            latest = 'an answer' if latest else 'no answer'
+        else:
+            latest = f'"{latest}"'
+        should = {'yes': 'Yes', 'no': 'No', 'na': 'Does not apply'}.get(c.get('expected'), 'Could not be decided')
+        by = 'by rule' if c.get('source') == 'rule' else 'by the judge model'
+        fails = f' ({names.get(c["failure_type"], c["failure_type"])})' if c.get('failure_type') not in (None, 'none') else ''
+        items.append({'verdict': c['verdict'], 'heading': f'Model call {i}{fails}', 'label': 'What the coordinator did', 'text': c['did'],
+                      'lines': [f'It was reacting to {reacting[trigger]}: {latest}' if trigger in reacting else 'It was reacting to something else',
+                                f'Should it call the answer agent here? {should} ({by})',
+                                'Did it call the answer agent? ' + ('Yes' if c['called_answer'] else 'No') + ' (read from the Langfuse trace)'],
+                      'why': [c['critique']] if c.get('critique') else [], 'memory': c.get('memory'), 'memory_label': 'The conversation the coordinator had at that moment'})
+    return items
+
+
 # Each eval: id, number in evals.md, title, subtitle, its folder, how to evaluate one session, its verdict-per-session file,
-# its result-per-call file, and how results become drawer items. Optional: unit (what one result is called) and empty (the drawer text when there is nothing).
+# its result-per-call file, and how results become drawer items. Optional: unit (what one result is called), empty (the drawer text when there is nothing),
+# own_verdict (the eval saves its own verdict per session) and judge=False (a rule only: no judge model is called).
 EVALS = [
     {'id': 'scout_fields', 'num': 1, 'title': 'Stated details', 'subtitle': "Scout agent reports the business, area and city from the person's first query",
      'scope': "Checks only the scout agent's first call of the session (the one for the person's first query)",
      'dir': EVAL_DIR, 'run': _run_scout_fields, 'runs_file': 'session_runs.json', 'results_file': 'eval_results.json', 'items': _items_scout_fields},
-    {'id': 'ask', 'num': 2, 'title': 'Helpful replies', 'subtitle': 'Every message the coordinator sends the person helps with what they asked', 'unit': 'message',
-     'scope': "Checks every message the coordinator sent to the person: its questions and its final reply. Its thinking is not checked",
-     'empty': 'The coordinator never spoke to the person, so there is nothing to check.',
-     'dir': ASK_DIR, 'run': _run_ask, 'runs_file': 'ask_sessions.json', 'results_file': 'ask_results.json', 'items': _items_ask},
-    {'id': 'handoff', 'num': 3, 'title': 'Hand-off arguments', 'subtitle': 'Coordinator passes everything the person said to the scout agent',
-     'scope': 'Checks every scout agent call of the session',
+    {'id': 'helpful', 'num': 2, 'title': 'Helpful conversation', 'subtitle': 'The person got correct, complete and helpful help with what they asked, checked against the search data',
+     'unit': 'session', 'own_verdict': True, 'lane': 'own_judge',  # its own key and model: not held back by the other evals' judge
+     'scope': 'Judges the whole chat as the person saw it (what they typed, every list, question, reply and box) against the data behind every list. One verdict per session',
+     'empty': 'No turn of this chat is in Langfuse, so there is nothing to judge.',
+     'dir': HELPFUL_DIR, 'run': _run_helpful, 'runs_file': 'helpful_sessions.json', 'results_file': 'helpful_results.json', 'items': _items_helpful},
+    {'id': 'handoff', 'num': 3, 'title': 'Hand-off arguments', 'subtitle': "Coordinator passes the person's words correctly to the scout agent and the answer agent",
+     'unit': 'turn', 'own_verdict': True, 'lane': 'handoff_judge', 'labels': {'no_calls': 'No hand-off'},  # its own judge key and model, like Eval 2
+     'scope': "Every turn where the Coordinator handed work to the scout agent or the answer agent: did it pass on what the person said, "
+              "completely and unchanged? A turn passes when every hand-off in it passes; the chat passes when every checked turn passes. "
+              "Turns without a hand-off are not checked",
+     'empty': 'The Coordinator never handed work to the scout agent or the answer agent in this chat, so there is nothing to check.',
      'dir': HANDOFF_DIR, 'run': _run_handoff, 'runs_file': 'handoff_sessions.json', 'results_file': 'handoff_results.json', 'items': _items_handoff},
     {'id': 'scout_call', 'num': 4, 'title': 'Scout agent called', 'subtitle': 'Coordinator calls the scout agent whenever the person is searching for a place', 'unit': 'model call',
      'scope': 'Checks every model call of the coordinator: should it have called the scout agent at that point, and did it',
-     'empty': 'No model call of the coordinator was found in Langfuse for this session, so there is nothing to check.',
+     'empty': 'No model call of the coordinator was found in Langfuse for this session, so there is nothing to check.', 'own_verdict': True,
      'dir': SCOUT_CALL_DIR, 'run': _run_scout_call, 'runs_file': 'scout_call_sessions.json', 'results_file': 'scout_call_results.json', 'items': _items_scout_call},
+    {'id': 'near_me', 'num': 5, 'title': 'Near me detected', 'subtitle': 'Scout agent asks for the location exactly when the person asks for places near them', 'unit': 'message',
+     'scope': "Checks the scout agent's first call for every message the person sent: did the person ask for places near them (judge model), and did the report ask for their location (code)",
+     'empty': 'The scout agent was never called in this session, so there is nothing to check.', 'own_verdict': True,
+     'dir': NEAR_ME_DIR, 'run': _run_near_me, 'runs_file': 'near_me_sessions.json', 'results_file': 'near_me_results.json', 'items': _items_near_me},
+    {'id': 'ask_browser', 'num': 6, 'title': 'Browser asked', 'subtitle': 'Coordinator asks the browser once when the scout agent needs the location', 'unit': 'step',
+     'scope': 'Checks every step where the scout agent asked for the location: did the coordinator call ask_browser, once. A rule, no judge model',
+     'empty': 'The scout agent never asked for the location in this session, so this eval does not apply.', 'own_verdict': True, 'judge': False,
+     'dir': BROWSER_DIR, 'run': _run_ask_browser, 'runs_file': 'ask_browser_sessions.json', 'results_file': 'ask_browser_results.json', 'items': _items_ask_browser},
+    {'id': 'answer_call', 'num': 7, 'title': 'Answer agent called', 'subtitle': 'Coordinator calls the answer agent for a question about places already found, and only then', 'unit': 'model call',
+     'scope': 'Checks every model call of the coordinator: should it have called the answer agent at that point, and did it. Not whether the answer is right',
+     'empty': 'No model call of the coordinator was found in Langfuse for this session, so there is nothing to check.', 'own_verdict': True,
+     'dir': ANSWER_CALL_DIR, 'run': _run_answer_call, 'runs_file': 'answer_call_sessions.json', 'results_file': 'answer_call_results.json', 'items': _items_answer_call},
 ]
 EVAL_BY_ID = {e['id']: e for e in EVALS}
 
 
-def _eval_worker():
-    """Runs queued (eval, session) pairs one at a time: the judge models allow only a few requests a minute."""
+def lane_of(eval_id: str) -> str:
+    ev = EVAL_BY_ID.get(eval_id, {})
+    return 'rules' if ev.get('judge') is False else ev.get('lane', 'judge')
+
+
+def lane_queue(lane: str) -> queue.Queue:
+    return EVAL_QUEUE if lane == 'judge' else EVAL_LANES[lane]
+
+
+def queued_total() -> int:
+    return EVAL_QUEUE.qsize() + sum(q.qsize() for q in EVAL_LANES.values())
+
+
+def _eval_worker(lane: str = 'judge'):
+    """Runs one lane's queued (eval, session) pairs one at a time: a judge model allows only a few requests a minute."""
     while True:
-        eval_id, sid = EVAL_QUEUE.get()
+        eval_id, sid = lane_queue(lane).get()
         key = f'{eval_id}:{sid}'
         EVAL_STATE[key] = 'running'
         try:
@@ -443,11 +616,15 @@ def _eval_worker():
                     sys.path.insert(0, folder)
             EVAL_BY_ID[eval_id]['run'](sid)
             EVAL_STATE.pop(key, None)
+            EVAL_ERRORS.pop(key, None)
+            finished(eval_id, sid)
         except Exception as error:
             EVAL_STATE[key] = f'error: {type(error).__name__} {str(error)[:140]}'
+            EVAL_ERRORS[key] = failed_run(error, time.time(), EVAL_ERRORS.get(key))  # the auto-run tries a failed run again later
 
 
-threading.Thread(target=_eval_worker, daemon=True).start()
+for _lane in ('judge', *EVAL_LANES):
+    threading.Thread(target=_eval_worker, args=(_lane,), daemon=True).start()
 
 
 def _cell(ev: dict, sid: str, runs: dict, by_session: dict) -> dict:
@@ -461,16 +638,27 @@ def _cell(ev: dict, sid: str, runs: dict, by_session: dict) -> dict:
     if evaluated:
         calls = by_session.get(sid, [])
         info = runs.get(sid) or {}
-        verdict = info.get('verdict') if ev['id'] in ('handoff', 'scout_call') else _verdict(calls)  # these evals save their own verdict per session
-        cell.update(verdict={'no scout call': 'no_calls', 'no coordinator call': 'unknown'}.get(verdict, verdict), ran_at=info.get('ran_at'), count=len(calls), items=ev['items'](calls))
+        verdict = info.get('verdict') if ev.get('own_verdict') else _verdict(calls)  # some evals save their own verdict per session
+        verdict = {'no scout call': 'no_calls', 'no hand-off': 'no_calls', 'no coordinator call': 'unknown', 'does not apply': 'na'}.get(verdict, verdict)
+        cell.update(verdict=verdict, ran_at=info.get('ran_at'), count=len(calls), items=ev['items'](calls))
     return cell
 
 
-# ---- Production sessions: the chats of the deployed app. Its chats live on the host (and are lost when a free instance restarts), so they are read
-# from Langfuse, where the app files every trace and session under the environment "production". The evals read Langfuse too, so they run on these as they are. ----
+# ---- Sessions from Langfuse: the deployed app's chats (environment "production": they live on its host and are lost when a free instance restarts)
+# and every chat of the app on this computer, port 8000 (environment "development"). The evals read Langfuse too, so they run on these as they are. ----
 PROD_ENV = os.getenv('EVAL_ENVIRONMENT', 'production')
+ENVIRONMENTS = [e.strip() for e in os.getenv('EVAL_ENVIRONMENTS', f'{PROD_ENV},development').split(',') if e.strip()]
 PROD_TTL = 60  # seconds before the list is read again; the read takes several seconds, so it runs in the background
-PROD: dict = {'rows': [], 'at': 0.0, 'busy': False, 'error': None, 'host': ''}
+PROD: dict = {'rows': [], 'at': 0.0, 'busy': False, 'error': None, 'host': '', 'project': ''}
+
+
+def _langfuse_project(eval_core) -> str:
+    """The id of the Langfuse project the keys belong to: every session's page lives under it. '' when it cannot be read."""
+    try:
+        request = urllib.request.Request(eval_core.LANGFUSE + '/api/public/projects', headers={'Authorization': eval_core.AUTH})
+        return json.load(urllib.request.urlopen(request, timeout=30))['data'][0]['id']
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return ''
 
 
 def _refresh_production():
@@ -478,7 +666,10 @@ def _refresh_production():
         if str(EVAL_DIR) not in sys.path:
             sys.path.insert(0, str(EVAL_DIR))
         import eval_core
-        PROD['rows'], PROD['host'], PROD['error'] = eval_core.list_sessions(PROD_ENV), eval_core.LANGFUSE, None  # on a failure the last list stays
+        PROD['host'] = eval_core.LANGFUSE
+        PROD['project'] = PROD.get('project') or _langfuse_project(eval_core)  # it never changes, so it is read until it is known
+        rows = [s for env in ENVIRONMENTS for s in eval_core.list_sessions(env)]  # each row says its environment
+        PROD['rows'], PROD['error'] = sorted(rows, key=lambda s: s['updated'], reverse=True), None  # on a failure the last list stays
     except Exception as error:
         PROD['error'] = f'{type(error).__name__}: {str(error)[:140]}'
     finally:
@@ -492,6 +683,113 @@ def production_state(force: bool = False) -> dict:
     return PROD
 
 
+# ---- Auto-run: every chat that reaches Langfuse (production, and port 8000 as "development") is evaluated by itself once its whole trace is
+# there: no turn still running and no new turn for AUTO_SETTLE seconds. A chat that gets a new turn later is evaluated again. Rule-only evals
+# go first; an eval whose judge was busy or at its limit is tried again later. Chats older than the look-back are left for the Run buttons. ----
+AUTO = os.getenv('AUTO_EVALS', '1') != '0'
+AUTO_EVERY = int(os.getenv('AUTO_EVALS_EVERY', '60'))  # seconds between looks at Langfuse
+AUTO_SETTLE = int(os.getenv('AUTO_EVALS_SETTLE', '90'))  # seconds with no new turn before a chat counts as complete
+AUTO_SINCE = time.time() - float(os.getenv('AUTO_EVALS_LOOKBACK_HOURS', '24')) * 3600
+AUTO_RETRY_AFTER, AUTO_RETRIES = 20 * 60, 3
+AUTO_FILE = HERE / 'data' / 'auto_evals.json'  # 'eval id:session id' -> when that eval last finished on that chat (epoch seconds)
+AUTO_STATE: dict = {'last': None, 'queued': 0, 'error': None}
+AUTO_LOCK = threading.Lock()
+
+
+def auto_order() -> list[dict]:
+    return [e for e in EVALS if e.get('judge') is False] + [e for e in EVALS if e.get('judge') is not False]
+
+
+def complete(session: dict, now: float) -> bool:
+    """The whole chat is in Langfuse: it has turns, none still running, and nothing new for AUTO_SETTLE seconds."""
+    return session.get('turns', 0) > 0 and not session.get('open') and now - max(session.get('ended') or 0, session.get('updated') or 0) >= AUTO_SETTLE
+
+
+def due_evals(sessions: list[dict], ran_at, now: float, since: float, state: dict, errors: dict) -> list[tuple[str, str]]:
+    """(eval id, session id) pairs to run now: the chat is complete and newer than `since`, the eval has not finished on it since its last
+    turn (`ran_at(eval id, session id)`), it is not waiting or running, and if it failed, it waits AUTO_RETRY_AFTER and gives up after AUTO_RETRIES."""
+    out = []
+    for s in sessions:
+        if s.get('updated', 0) < since or not complete(s, now):
+            continue
+        for ev in auto_order():
+            key = f"{ev['id']}:{s['id']}"
+            failed = errors.get(key)
+            wait_until = failed and (failed[2] if len(failed) > 2 else failed[0] + AUTO_RETRY_AFTER)
+            if ran_at(ev['id'], s['id']) >= s['updated'] or state.get(key) in ('queued', 'running') or                     (failed and (failed[1] > AUTO_RETRIES or now < wait_until)):
+                continue
+            out.append((ev['id'], s['id']))
+    return out
+
+
+DAILY_RESET_UTC_HOUR = 8  # the free Gemini limits reset at midnight Pacific time: 08:00 UTC in winter (07:00 in summer, so an hour late then)
+
+
+def failed_run(error: Exception, now: float, before: tuple | None) -> tuple:
+    """How the auto-run treats a failed run: (when it failed, failures so far, when to try again).
+    A judge at its daily limit waits for the reset and does not use up a retry; any other failure counts and waits AUTO_RETRY_AFTER."""
+    count = before[1] if before else 0
+    if 'daily limit' in str(error):
+        day = datetime.fromtimestamp(now, timezone.utc).replace(hour=DAILY_RESET_UTC_HOUR, minute=5, second=0, microsecond=0)
+        reset = day if day.timestamp() > now else day + timedelta(days=1)
+        return (now, count, reset.timestamp())
+    return (now, count + 1, now + AUTO_RETRY_AFTER)
+
+
+def finished(eval_id: str, sid: str, when: float | None = None) -> None:
+    """Remember that an eval finished on a chat (any run: auto, a test run, a Run button), so the auto-run does not repeat it."""
+    with AUTO_LOCK:
+        done = _read_in(AUTO_FILE.parent, AUTO_FILE.name, {})
+        done[f'{eval_id}:{sid}'] = when or time.time()
+        AUTO_FILE.parent.mkdir(exist_ok=True)
+        tmp = AUTO_FILE.with_suffix('.tmp')
+        tmp.write_text(json.dumps(done, indent=1), 'utf-8')
+        tmp.replace(AUTO_FILE)
+
+
+def _auto_tick(now: float | None = None) -> int:
+    now = now or time.time()
+    _refresh_production()
+    if PROD['error']:
+        raise RuntimeError(PROD['error'])
+    done = _read_in(AUTO_FILE.parent, AUTO_FILE.name, {})
+    per_eval = _eval_files()
+
+    def ran_at(eval_id, sid):  # the newest of: finished under this dashboard, and the eval's own record of the session
+        return max(float(done.get(f'{eval_id}:{sid}') or 0), float((per_eval[eval_id][0].get(sid) or {}).get('ran_at') or 0))
+    queued = sum(queue_eval(eval_id, sid) for eval_id, sid in due_evals(PROD['rows'], ran_at, now, AUTO_SINCE, EVAL_STATE, EVAL_ERRORS))
+    AUTO_STATE.update(last=now, queued=AUTO_STATE['queued'] + queued, error=None)
+    return queued
+
+
+def _auto_loop():
+    while True:
+        try:
+            _auto_tick()
+        except Exception as error:
+            AUTO_STATE['error'] = f'{type(error).__name__}: {str(error)[:140]}'
+        time.sleep(AUTO_EVERY)
+
+
+def _eval_files() -> dict:
+    """eval id -> (its saved session verdicts, its saved results by session)."""
+    per_eval = {}
+    for ev in EVALS:
+        by_session: dict[str, list] = {}
+        for r in _read_in(ev['dir'], ev['results_file'], []):
+            by_session.setdefault(r['session_id'], []).append(r)
+        per_eval[ev['id']] = (_read_in(ev['dir'], ev['runs_file'], {}), by_session)
+    return per_eval
+
+
+def _eval_of(ev: dict, sid: str, files: dict) -> dict:
+    """One eval's state and verdict for one chat, without the details the Evals page's drawer shows."""
+    cell = _cell(ev, sid, *files[ev['id']])
+    return {'id': ev['id'], 'num': ev['num'], 'title': ev['title'], 'state': cell['state'], 'verdict': cell.get('verdict'),
+            **({'label': ev['labels'][cell['verdict']]} if cell.get('verdict') in (ev.get('labels') or {}) else {}),  # e.g. Eval 3's "No hand-off"
+            **({'error': cell['error']} if 'error' in cell else {})}
+
+
 @app.get('/api/eval/sessions')
 async def eval_sessions(refresh: int = 0):
     chats = await chats_list()
@@ -501,19 +799,60 @@ async def eval_sessions(refresh: int = 0):
     # a chat's "updated" is in milliseconds (the page writes Date.now())
     chats = chats + [{'id': s['id'], 'title': s['title'], 'updated': s['updated'] * 1000} for s in prod['rows'] if s['id'] not in known]
     on_prod = {s['id']: s for s in prod['rows']}
-    per_eval = {}
-    for ev in EVALS:
-        by_session: dict[str, list] = {}
-        for r in _read_in(ev['dir'], ev['results_file'], []):
-            by_session.setdefault(r['session_id'], []).append(r)
-        per_eval[ev['id']] = (_read_in(ev['dir'], ev['runs_file'], {}), by_session)
+    per_eval = _eval_files()
+    try:
+        notes = store.load_notes()
+    except (OSError, ValueError):
+        notes = {}  # the page still loads; saving a note then says that the file cannot be read
+
     def row(c):
         s = on_prod.get(c['id'])
-        extra = {'source': 'production', 'turns': s['turns'], 'url': f"{prod['host']}/project/{s['project_id']}/sessions/{s['id']}"} if s else {'source': 'test' if c['id'] in mine else 'app'}
-        return {'id': c['id'], 'title': c['title'], 'updated': c['updated'], **extra, 'cells': {ev['id']: _cell(ev, c['id'], *per_eval[ev['id']]) for ev in EVALS}}
+        # where it came from: this dashboard's own test runs, else the Langfuse environment (production, development = port 8000), else the app's history
+        source = 'test' if c['id'] in mine else (s.get('environment') or PROD_ENV) if s else 'app'
+        extra = {'source': source}
+        if s:
+            extra.update(turns=s['turns'], url=f"{prod['host']}/project/{s['project_id']}/sessions/{s['id']}")
+        project = s['project_id'] if s else prod.get('project')
+        if project:  # every chat, of this computer too, has its session in Langfuse (the chat's id is the session id)
+            extra['langfuse'] = f"{prod['host']}/project/{project}/sessions/{c['id']}"
+        return {'id': c['id'], 'title': c['title'], 'updated': c['updated'], **extra, 'note': notes.get(c['id'], ''),
+                'cells': {ev['id']: _cell(ev, c['id'], *per_eval[ev['id']]) for ev in EVALS}}
     rows = sorted((row(c) for c in chats), key=lambda r: r['updated'], reverse=True)
-    return {'evals': [{k: e.get(k) for k in ('id', 'num', 'title', 'subtitle', 'scope', 'unit', 'empty')} for e in EVALS], 'rows': rows, 'queue': EVAL_QUEUE.qsize(),
-            'production': {'environment': PROD_ENV, 'count': len(prod['rows']), 'loading': prod['at'] == 0 and prod['busy'], 'error': prod['error'], 'at': prod['at']}}
+    counts = {env: sum(s.get('environment') == env for s in prod['rows']) for env in ENVIRONMENTS}
+    return {'evals': [{k: e.get(k) for k in ('id', 'num', 'title', 'subtitle', 'scope', 'unit', 'empty', 'judge', 'labels')} for e in EVALS], 'rows': rows, 'queue': queued_total(),
+            'production': {'environment': PROD_ENV, 'count': counts.get(PROD_ENV, 0), 'counts': counts, 'loading': prod['at'] == 0 and prod['busy'],
+                           'error': prod['error'], 'at': prod['at']},
+            'auto': {'on': AUTO, 'every': AUTO_EVERY, 'settle': AUTO_SETTLE, 'since': AUTO_SINCE, 'last': AUTO_STATE['last'], 'queued': AUTO_STATE['queued'],
+                     'error': AUTO_STATE['error'], 'environments': ENVIRONMENTS}}
+
+
+NOTE_MAX = 10_000  # characters; the note box on the page has the same limit
+
+
+@app.put('/api/notes/{session_id}')
+async def notes_put(session_id: str, request: Request):
+    """The person's own note on one session, saved by the Evals page as they type. A blank note removes it."""
+    try:
+        text = (await request.json())['text']
+    except (ValueError, KeyError, TypeError):
+        text = None
+    if not ID.match(session_id) or not isinstance(text, str) or len(text) > NOTE_MAX:
+        return JSONResponse({'error': f'Send {{"text": up to {NOTE_MAX} characters}} for a valid session id.'}, status_code=400)
+    try:
+        store.save_note(session_id, text)
+    except (OSError, ValueError):
+        return JSONResponse({'error': 'The notes file could not be read or written, so nothing was saved.'}, status_code=500)
+    return {'ok': True}
+
+
+def queue_eval(eval_id: str, sid: str) -> bool:
+    """Put one eval of one session in the queue, unless it is already waiting or running."""
+    key = f'{eval_id}:{sid}'
+    if EVAL_STATE.get(key) in ('queued', 'running'):
+        return False
+    EVAL_STATE[key] = 'queued'
+    lane_queue(lane_of(eval_id)).put((eval_id, sid))
+    return True
 
 
 @app.post('/api/eval/{eval_id}/run')
@@ -524,15 +863,150 @@ async def eval_run(eval_id: str, request: Request):
     ids = [str(i) for i in (await request.json()).get('session_ids', [])][:200]
     if not ids or not all(ID.match(i) for i in ids):
         return JSONResponse({'error': 'Bad session id.'}, status_code=400)
-    queued = []
-    for sid in ids:
-        key = f'{eval_id}:{sid}'
-        if EVAL_STATE.get(key) in ('queued', 'running'):
-            continue
-        EVAL_STATE[key] = 'queued'
-        EVAL_QUEUE.put((eval_id, sid))
-        queued.append(sid)
-    return {'queued': queued}
+    return {'queued': [sid for sid in ids if queue_eval(eval_id, sid)]}
+
+
+# ---- background runs: the routing cases, several at once, without a browser (batch.py); the evals start after each one ----
+TRACE_TRIES, TRACE_PAUSE = 30, 10.0  # how often, and how many seconds apart, Langfuse is asked for a finished chat
+PARALLEL, MOST_PARALLEL = 3, 12
+_TASKS: set = set()  # keeps the background tasks alive until they end
+
+
+def empty_batch() -> dict:
+    return {'running': False, 'group': None, 'parallel': 0, 'started': None, 'finished': None, 'cases': {}}
+
+
+BATCH = empty_batch()  # the current or last background run; kept in memory only, the results themselves are saved like any run
+
+
+async def app_ready() -> str | None:
+    """None when the app under test answers and the simulator is signed in, else what is wrong."""
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            (await client.get(APP_URL + '/api/health')).raise_for_status()
+    except httpx.HTTPError:
+        return f'The app under test is not reachable at {APP_URL}. Start it first.'
+    if APP_EMAIL and 'Authorization' not in await app_headers():  # signs in once, before many cases would each try to
+        return 'The simulator could not sign in to the app. Check APP_EMAIL and APP_PASSWORD.'
+    return None
+
+
+async def batch_headers(fresh: bool) -> dict:
+    if fresh:
+        _session['token'] = ''
+    return await app_headers()
+
+
+def session_observations(sid: str) -> list[dict]:
+    """The names of everything Langfuse holds for one chat."""
+    if str(EVAL_DIR) not in sys.path:
+        sys.path.insert(0, str(EVAL_DIR))
+    import eval_core
+    return eval_core._paged([{'type': 'string', 'column': 'sessionId', 'operator': '=', 'value': sid}], fields='core,basic')
+
+
+async def auto_evals(entry: dict, sid: str, turns: int, eval_ids: list[str]) -> None:
+    """The evals read Langfuse, which receives a chat a little after it ends: queue them once the whole chat is there."""
+    if await batch.traces_ready(sid, turns, session_observations, tries=TRACE_TRIES, pause=TRACE_PAUSE):
+        for eval_id in eval_ids:
+            queue_eval(eval_id, sid)
+        entry['evals'] = 'queued'
+    else:
+        entry['evals'] = 'not run: the chat did not appear in Langfuse (is tracing on for the app under test?)'
+
+
+def _background(work) -> None:
+    task = asyncio.create_task(work)
+    _TASKS.add(task)
+    task.add_done_callback(_TASKS.discard)
+
+
+async def _run_case(case: dict, eval_ids: list[str]) -> None:
+    entry = BATCH['cases'][case['id']]
+    thread_id, started = uuid.uuid4().hex, time.time()
+    entry.update(state='running', chat_id=thread_id)
+    played = {'log': [{'u': case['first']}], 'turns': 1}
+    try:
+        played = await batch.converse(case, lambda body: batch.send_to_app(APP_URL, body, batch_headers), thread_id)
+        got = batch.check(case, played['events'], played['unanswered'])
+    except Exception as error:
+        got = {'passed': False, 'outcome': 'error', 'route': [], 'reply': None,
+               'checks': [{'ok': False, 'label': 'The simulator could not finish the case', 'detail': f'{type(error).__name__}: {error}'[:200]}]}
+    seconds = round(time.time() - started)
+    try:
+        store.save_chat(thread_id, case['title'], time.time() * 1000, played['log'][-300:])  # the page's own limit and clock (milliseconds)
+        store.save_run({'run_id': uuid.uuid4().hex[:12], 'case_id': case['id'], 'title': case['title'], 'group': case['group'], 'seconds': seconds,
+                        'chat_id': thread_id, 'at': datetime.now(timezone.utc).isoformat(), **got})
+    except (OSError, ValueError):
+        entry.update(state='done', passed=False, outcome='error', seconds=seconds, evals='not run: the result could not be saved')
+        return
+    if not eval_ids:
+        evals = 'off'
+    elif got['outcome'] == 'error':
+        evals = 'not run: the chat errored'
+    else:
+        evals = 'waiting for the traces'
+        _background(auto_evals(entry, thread_id, played['turns'], eval_ids))
+    entry.update(state='done', seconds=seconds, evals=evals, **got)
+
+
+async def _run_all(chosen: list[dict], eval_ids: list[str], parallel: int) -> None:
+    try:
+        await batch.run_batch(chosen, lambda case: _run_case(case, eval_ids), parallel)
+    finally:
+        BATCH.update(running=False, finished=time.time())
+
+
+@app.post('/api/batch')
+async def batch_start(request: Request):
+    """Run test cases in the background: {"group": "routing", "ids": [...], "parallel": 3, "evals": true | false | [eval ids]}.
+    Everything is optional. Only cases that say which agents to expect (expect.route) can run this way."""
+    def refuse(message: str, status: int = 400):
+        return JSONResponse({'error': message}, status_code=status)
+
+    try:
+        body = await request.json()
+        group, ids, evals = str(body.get('group', 'routing')), body.get('ids'), body.get('evals', True)
+        parallel = max(1, min(int(body.get('parallel', PARALLEL)), MOST_PARALLEL))
+    except (ValueError, TypeError, AttributeError):
+        return refuse('Send a JSON object; "parallel" is a number.')
+    if evals is True or evals is False:
+        eval_ids = [e['id'] for e in EVALS] if evals else []
+    elif isinstance(evals, list) and all(e in [x['id'] for x in EVALS] for e in evals):
+        eval_ids = evals
+    else:
+        return refuse('"evals" is true, false or a list of: ' + ', '.join(EVAL_BY_ID))
+    eval_ids = sorted(eval_ids, key=lambda i: EVAL_BY_ID[i].get('judge') is not False)  # rules first: a slow judge model must not hold them back
+    if ids is not None and not isinstance(ids, list):
+        return refuse('"ids" is a list of case ids.')
+    chosen = [c for c in cases() if c['group'] == group and c.get('expect', {}).get('route') and (ids is None or c['id'] in ids)]
+    if not chosen:
+        return refuse('No test case to run: this group or these ids have no case with an expected route.')
+    if BATCH['running']:
+        return refuse('A background run is still going. Wait for it to finish.', 409)
+    BATCH['running'] = True  # taken before the first wait, so two requests cannot both start
+    problem = await app_ready()
+    if problem:
+        BATCH['running'] = False
+        return refuse(problem, 502)
+    BATCH.update(group=group, parallel=parallel, started=time.time(), finished=None,
+                 cases={c['id']: {'title': c['title'], 'state': 'waiting'} for c in chosen})
+    _background(_run_all(chosen, eval_ids, parallel))
+    return {'started': [c['id'] for c in chosen], 'parallel': parallel, 'evals': eval_ids}
+
+
+@app.get('/api/batch')
+async def batch_state():
+    """The current or last background run, with each chat's eval results so far."""
+    files = _eval_files()
+    out = {}
+    for case_id, entry in BATCH['cases'].items():
+        results = {}
+        for ev in EVALS if entry.get('chat_id') else []:
+            cell = _cell(ev, entry['chat_id'], *files[ev['id']])
+            results[ev['id']] = {'state': cell['state'], 'verdict': cell.get('verdict'), **({'error': cell['error']} if 'error' in cell else {})}
+        out[case_id] = {**entry, 'results': results}
+    return {**BATCH, 'cases': out, 'eval_queue': queued_total()}
 
 
 def page(name: str) -> Response:
@@ -592,4 +1066,7 @@ def static_file(path: str):
 
 if __name__ == '__main__':
     print(f'Scout simulator: http://127.0.0.1:8100   (app under test: {APP_URL})')
+    if AUTO:
+        threading.Thread(target=_auto_loop, daemon=True).start()
+        print(f'Auto-run: every {AUTO_EVERY} s, chats in Langfuse {", ".join(ENVIRONMENTS)} are evaluated once complete ({AUTO_SETTLE} s quiet)')
     uvicorn.run(app, host='127.0.0.1', port=int(os.getenv('SIM_PORT', '8100')), log_level='warning')

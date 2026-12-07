@@ -1,0 +1,72 @@
+{
+ "turns": [
+  {
+   "n": 1,
+   "time": "2026-11-29T19:58:19.986Z",
+   "kind": "message",
+   "said": "where to buy decor  flowers",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "where to buy decor flowers",
+     "relay": null,
+     "result": {
+      "status": "needs_input",
+      "missing": [
+       "area",
+       "city"
+      ],
+      "question": "Should I search near you, or in a particular area and city?",
+      "problem": null,
+      "ask_about": null
+     }
+    },
+    {
+     "type": "ask",
+     "question": "Should I search near you, or in a particular area and city?"
+    }
+   ],
+   "reply": null,
+   "error": null
+  },
+  {
+   "n": 2,
+   "time": "2026-11-29T19:58:36.231Z",
+   "kind": "answer",
+   "said": "near me",
+   "steps": [
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "where to buy decor flowers. Answer: near me",
+     "relay": null,
+     "result": {
+      "status": "failed",
+      "missing": [],
+      "question": null,
+      "problem": "the model is rate-limited right now; wait a minute and try again",
+      "ask_about": null
+     }
+    },
+    {
+     "type": "handoff",
+     "agent": "scout_agent",
+     "request": "where to buy decor flowers near me",
+     "relay": null,
+     "result": {
+      "status": "failed",
+      "missing": [],
+      "question": null,
+      "problem": "the model is rate-limited right now; wait a minute and try again",
+      "ask_about": null
+     }
+    }
+   ],
+   "reply": null,
+   "error": "Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01k0cawg26fgfspcwh7jdp6ysn` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199287, Requested 1946. Please try again in 8m52.656s. Need more tokens? Upgrade to Dev Ti"
+  }
+ ],
+ "searches": {},
+ "environment": "production"
+}
